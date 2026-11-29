@@ -70,7 +70,7 @@
    },
    "max_stufe": 1,
    "behalten": 0,
-   "aufgeloest": false
+   "aufgeloest": true
   },
   "18417632683087137": {
    "id": "18417632683087137",
@@ -133,7 +133,7 @@
    },
    "max_stufe": 1,
    "behalten": 0,
-   "aufgeloest": false
+   "aufgeloest": true
   },
   "18101188388098502": {
    "id": "18101188388098502",
@@ -196,7 +196,7 @@
    },
    "max_stufe": 1,
    "behalten": 0,
-   "aufgeloest": false
+   "aufgeloest": true
   }
  },
  "verarbeitet": {
@@ -211,5 +211,6 @@
  "turnier": null,
  "shoutout": false,
  "archiv": [],
- "aktionen": []
+ "aktionen": [],
+ "letzter_lauf": "2026-11-29T18:02:54.954800+01:00"
 }
