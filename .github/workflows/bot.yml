@@ -1,16 +1,16 @@
 name: Gramleagues Bot
 
-# GitHub's 15-minute schedule is often late or skipped. So one run keeps
-# working for almost 6 hours (bot every 5 minutes) and then starts the next
-# run itself. The schedule below only restarts the chain if it ever stops.
+# Der Bot liest die Kommentare zweimal am Tag: um 12:00 und um 0:00 Uhr (Zürcher Zeit).
+# GitHub startet geplante Läufe oft verspätet oder lässt einzelne aus. Deshalb wird
+# stündlich geprüft; gearbeitet wird nur, wenn in Zürich 0 oder 12 Uhr vorbei ist und
+# dieses Zeitfenster noch nicht erledigt wurde (fängt auch die Sommerzeit ab).
 on:
   schedule:
-    - cron: "7 * * * *"      # hourly safety restart
-  workflow_dispatch: {}       # start by hand: Actions > Gramleagues Bot > Run workflow
+    - cron: "5 * * * *"
+  workflow_dispatch: {}       # von Hand starten: Actions > Gramleagues Bot > Run workflow (läuft immer)
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: gramleagues-bot
@@ -19,35 +19,33 @@ concurrency:
 jobs:
   lauf:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run bot every 5 minutes
+      - name: Is it time?
+        id: zeit
+        env:
+          EVENT: ${{ github.event_name }}
+        run: python bot/zeitplan.py >> "$GITHUB_OUTPUT"
+      - name: Run bot
+        if: steps.zeit.outputs.laufen == 'ja'
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_USERNAME: ${{ vars.IG_USERNAME }}
           BOT_ANTWORTEN: ${{ vars.BOT_ANTWORTEN }}
           BOT_AUSBLENDEN: ${{ vars.BOT_AUSBLENDEN }}
+        run: python bot/run.py
+      - name: Save league
+        if: steps.zeit.outputs.laufen == 'ja'
         run: |
           git config user.name "gramleagues-bot"
           git config user.email "bot@users.noreply.github.com"
-          ende=$(( $(date +%s) + 340*60 ))
-          while [ "$(date +%s)" -lt "$ende" ]; do
-            git pull -q --rebase origin main || true
-            python bot/run.py || echo "Bot run failed, trying again in 5 minutes."
-            git add data/state.json docs/data/league.json
-            if ! git diff --cached --quiet; then
-              git commit -q -m "League update $(date -u +%Y-%m-%dT%H:%MZ)"
-              git pull -q --rebase origin main && git push -q || echo "Push failed, next round."
-            fi
-            sleep 300
-          done
-      - name: Start the next run
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/bot.yml/dispatches" -f ref=main
+          git add data/state.json docs/data/league.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Liga-Update $(TZ=Europe/Zurich date +'%Y-%m-%d %H:%M')"
+            git pull -q --rebase origin main && git push -q
+          fi

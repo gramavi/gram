@@ -22,6 +22,7 @@ STATE_DATEI = ROOT / "data" / "state.json"
 LEAGUE_DATEI = ROOT / "docs" / "data" / "league.json"
 HASHTAG = "#gramleagues"
 MAX_AKTIONEN = 40
+MAX_POSTS = 25
 
 
 def p(t):
@@ -39,10 +40,20 @@ def synchronisieren(api, state, eigener_name):
     s = state["saison"]
     schluss = p(s["anmeldeschluss"])
 
-    kommentare = sorted(api.kommentare(s["media_id"]), key=lambda c: p(c["timestamp"]))
-    for c in kommentare:
-        if p(c["timestamp"]) < schluss:
-            liga.team_kommentar_verarbeiten(state, c, s["media_id"], eigener_name)
+    # Gespielt wird unter allen Beiträgen: die neuesten MAX_POSTS Posts und Reels werden gelesen,
+    # gezählt werden Kommentare aus der Anmeldephase dieser Saison.
+    start = p(s["start"])
+    medien = [m for m in api.medien()[:MAX_POSTS] if p(m["timestamp"]) < schluss]
+    if s["media_id"] not in [m["id"] for m in medien] and api.medium(s["media_id"]):
+        medien.append({"id": s["media_id"]})
+    kommentare = []
+    for m in medien:
+        for c in api.kommentare(m["id"]):
+            if start <= p(c["timestamp"]) < schluss:
+                kommentare.append((p(c["timestamp"]), c["id"], c, m["id"]))
+    kommentare.sort(key=lambda x: (x[0], x[1]))
+    for _, _, c, media_id in kommentare:
+        liga.team_kommentar_verarbeiten(state, c, media_id, eigener_name)
 
     neu = []
     for team in liga.aktive_teams(state):
@@ -94,8 +105,7 @@ def lauf(api, state, now, eigener_name):
             print("Season post was deleted, switching to", neu["id"])
             s["media_id"], s["permalink"] = neu["id"], neu.get("permalink")
         else:
-            print("Season post was deleted, waiting for a new post with", HASHTAG)
-            return
+            print("Season post was deleted; still reading all other posts.")
     if s and state["turnier"] is None:
         synchronisieren(api, state, eigener_name)
         if now >= p(s["anmeldeschluss"]):
@@ -216,6 +226,7 @@ def main():
     state = laden()
     now = datetime.now(timezone.utc)
     lauf(api, state, now, eigener_name)
+    state["letzter_lauf"] = liga.iso(now)
     speichern(state, now)
     print("OK", liga.iso(now), "Teams:", len(liga.aktive_teams(state)))
 

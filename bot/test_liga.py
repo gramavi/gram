@@ -166,8 +166,13 @@ def test_saison_post_geloescht():
     api.kommentieren(neu["id"], "user-b", "team Neue Truppe", t2)
     run.lauf(api, state, t2, "gramleagues")
     assert state["saison"]["media_id"] == neu["id"]
-    aktiv = [x["name"] for x in liga.aktive_teams(state)]
-    assert aktiv == ["Neue Truppe"], aktiv
+    # Mitspielen unter einem beliebigen Reel
+    reel = api.post("Neues Reel", t2 + timedelta(hours=1))
+    api.kommentieren(reel["id"], "user-c", "TEAM Reel Kickers", t2 + timedelta(hours=2))
+    alt_kommentar = api.kommentieren(reel["id"], "user-d", "TEAM Zu Frueh", datetime(2026, 10, 20, 12, 0, tzinfo=liga.TZ))
+    run.lauf(api, state, t2 + timedelta(hours=3), "gramleagues")
+    aktiv2 = sorted(x["name"] for x in liga.aktive_teams(state))
+    assert aktiv2 == ["Neue Truppe", "Reel Kickers"], aktiv2
 
 if __name__ == "__main__":
     random.seed(1)
