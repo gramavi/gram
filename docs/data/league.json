@@ -1,6 +1,6 @@
 {
- "stand": "2026-11-29T18:13:06.195989+01:00",
- "status": "anmeldung",
+ "stand": "2026-11-30T00:42:31.625915+01:00",
+ "status": "turnier",
  "saison": {
   "nr": 1,
   "permalink": "https://www.instagram.com/reel/Df7GnDBN72f/",
@@ -129,6 +129,14 @@
  ],
  "bonus_pro_stufe": 1,
  "teams": [],
- "turnier": null,
+ "turnier": {
+  "staerken": {},
+  "gruppen": [],
+  "playoffs": [],
+  "platz3": null,
+  "top3": [],
+  "meister": null,
+  "berechnet": "2026-11-30T00:42:31.625915+01:00"
+ },
  "archiv": []
 }
