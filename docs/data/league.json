@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29T18:02:54.954800+01:00",
+ "stand": "2026-11-29T18:13:06.195989+01:00",
  "status": "anmeldung",
  "saison": {
   "nr": 1,
@@ -17,27 +17,27 @@
  "stadien": [
   {
    "stufe": 1,
-   "name": "Backyard Pitch",
+   "name": "Bolzplatz",
    "voll": 100
   },
   {
    "stufe": 2,
-   "name": "Sports Ground",
+   "name": "Sportplatz",
    "voll": 250
   },
   {
    "stufe": 3,
-   "name": "Stadium",
+   "name": "Stadion",
    "voll": 500
   },
   {
    "stufe": 4,
-   "name": "Arena",
+   "name": "Grossstadion",
    "voll": 1000
   },
   {
    "stufe": 5,
-   "name": "Mega Arena",
+   "name": "Megastadion",
    "voll": 2000
   }
  ],
