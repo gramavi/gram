@@ -111,17 +111,20 @@ def lauf(api, state, now, eigener_name):
     aktionen_ausfuehren(api, state)
 
 
-# Der Bot schreibt nur noch auf Instagram, wenn die Repository-Variable BOT_ANTWORTEN auf "an" steht.
-# Sonst liest er die Kommentare nur aus und führt die Liga, ohne zu antworten oder auszublenden.
+# Der Bot antwortet nur auf Instagram, wenn die Repository-Variable BOT_ANTWORTEN auf "an" steht.
+# Sonst liest er die Kommentare nur aus und führt die Liga.
 ANTWORTEN_AN = os.environ.get("BOT_ANTWORTEN", "aus").strip().lower() in ("an", "on", "true", "1")
+# Unangebrachte Kommentare blendet er trotzdem aus (Variable BOT_AUSBLENDEN = "aus" schaltet das ab).
+AUSBLENDEN_AN = os.environ.get("BOT_AUSBLENDEN", "an").strip().lower() in ("an", "on", "true", "1", "")
 
 
 def aktionen_ausfuehren(api, state):
     if not ANTWORTEN_AN:
-        if state["aktionen"]:
-            print("Replies are switched off:", len(state["aktionen"]), "pending actions dropped.")
-        state["aktionen"] = []
-        return
+        erlaubt = [a for a in state["aktionen"] if a["typ"] == "ausblenden" and AUSBLENDEN_AN]
+        weg = len(state["aktionen"]) - len(erlaubt)
+        if weg:
+            print("Replies are switched off:", weg, "pending replies dropped.")
+        state["aktionen"] = erlaubt
     offen = state["aktionen"]
     jetzt, spaeter = offen[:MAX_AKTIONEN], offen[MAX_AKTIONEN:]
     for a in jetzt:

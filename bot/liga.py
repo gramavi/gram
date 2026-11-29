@@ -136,7 +136,14 @@ def saison_fenster(now):
 # --- Kommentare lesen ---------------------------------------------------------
 TEAM_RE = re.compile(r"^\s*team\s+(.+?)\s*$", re.I | re.S)
 NAME_OK = re.compile(r"^[\w .'&\-]{3,20}$")
-SPERRWOERTER = {"fuck", "shit", "cunt", "bitch", "nazi", "whore", "arsch", "fick", "hure", "wichser", "fotze", "schlampe"}
+SPERRWOERTER = {"fuck", "shit", "cunt", "bitch", "nazi", "whore", "slut", "pussy", "retard", "faggot", "nigger", "nigga", "kys",
+                "arsch", "fick", "hure", "wichser", "fotze", "schlampe", "missgeburt", "spast", "schwuchtel", "neger", "bastard", "heil hitler", "sieg heil"}
+# Nur am Wortanfang prüfen, damit z. B. "Churer FC" nicht wegen "hure" hängen bleibt
+SPERR_RE = re.compile(r"(?<![a-zäöüß])(" + "|".join(sorted((re.escape(w) for w in SPERRWOERTER), key=len, reverse=True)) + ")", re.I)
+
+
+def unangebracht(text):
+    return bool(SPERR_RE.search(text or ""))
 MENTION_RE = re.compile(r"^(?:@[\w.]+[\s,:]*)+")
 
 
@@ -148,7 +155,7 @@ def parse_team(text):
     name = " ".join(m.group(1).split())
     if not NAME_OK.match(name) or "_" in name:
         return "ungueltig", name
-    if any(w in name.lower() for w in SPERRWOERTER):
+    if unangebracht(name):
         return "gesperrt", name
     return "ok", name
 
@@ -256,7 +263,11 @@ def team_kommentar_verarbeiten(state, comment, media_id, eigener_name):
         return
     status, name = parse_team(comment.get("text"))
     if status is None:
-        return  # normaler Kommentar, kein Team
+        # normaler Kommentar, kein Team: nur ausblenden, wenn er unangebracht ist
+        if cid not in state["team_kommentare"] and unangebracht(comment.get("text")):
+            state["team_kommentare"][cid] = "ausgeblendet"
+            _ausblenden(state, cid)
+        return
     if status != "ok":
         state["team_kommentare"][cid] = status
         if status == "ungueltig":
@@ -292,8 +303,10 @@ def antwort_verarbeiten(state, team, reply, eigener_name):
 
     if art == "ungueltig":
         state["verarbeitet"][rid] = "ungueltig"
-        _antwort(state, team["id"], f"@{user} Please reply with a position only (GK, LB, RB, CB, CM, LW, RW, ST) or with FAN.")
-        _ausblenden(state, rid)
+        if unangebracht(reply.get("text")):
+            _ausblenden(state, rid)      # nur Unangebrachtes verschwindet, normales Mitreden bleibt sichtbar
+        else:
+            _antwort(state, team["id"], f"@{user} Please reply with a position only (GK, LB, RB, CB, CM, LW, RW, ST) or with FAN.")
         return
 
     if art == "fan":

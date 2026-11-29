@@ -84,11 +84,14 @@ def test_ablauf():
     api.antworten_auf(a, "a_aw", "CM", mo + timedelta(hours=4, minutes=1))
     api.antworten_auf(a, "a_aw2", "ST", mo + timedelta(hours=4, minutes=2))
     bad = api.antworten_auf(a, "spam", "Hallo!", mo + timedelta(hours=4, minutes=3))
+    boese = api.antworten_auf(a, "troll", "du wichser", mo + timedelta(hours=4, minutes=4))
+    frech = api.kommentieren(media, "troll2", "what a shit page", mo + timedelta(hours=4, minutes=5))
     api.antworten_auf(a, "fan1", "FAN", mo + timedelta(hours=4, minutes=4))
     api.now = mo + timedelta(hours=5)
     run.lauf(api, state, api.now, "gramleagues")
     assert team["slots"]["ST"]["aw"]["user"] == "a_aw"
-    assert state["verarbeitet"][bad] == "ungueltig" and bad in api.versteckt
+    assert state["verarbeitet"][bad] == "ungueltig" and bad not in api.versteckt   # normales Mitreden bleibt sichtbar
+    assert boese in api.versteckt and frech in api.versteckt
     assert team["fans_benannt"][0]["user"] == "fan1"
     assert liga.team_fans(team) == 31  # 30 Likes + 1 Fan
     assert liga.aufstellung(team)["ST"][0] == "aw"  # 99 Likes > 10
