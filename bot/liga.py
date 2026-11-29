@@ -17,10 +17,9 @@ POSITIONEN = {"GK": 1, "LB": 1, "RB": 1, "CB": 2, "CM": 3, "LW": 1, "RW": 1, "ST
 SLOTS = ["GK", "LB", "CB1", "CB2", "RB", "CM1", "CM2", "CM3", "LW", "ST", "RW"]
 POS_REIHENFOLGE = ["GK", "LB", "RB", "CB", "CM", "LW", "RW", "ST"]
 # German codes are accepted too
-ALIAS = {"TW": "GK", "LV": "LB", "RV": "RB", "IV": "CB", "ZM": "CM", "LA": "LW", "RA": "RW"}
-DE = {v: k for k, v in ALIAS.items()}
-DE["ST"] = "ST"
-POS_LISTE = "TW, LV, IV, RV, ZM, LA, RA, ST"
+ALIAS = {"TW": "GK", "LV": "LB", "RV": "RB", "IV": "CB", "ZM": "CM", "LF": "LW", "RF": "RW", "LA": "LW", "RA": "RW"}
+DE = {"GK": "TW", "LB": "LV", "RB": "RV", "CB": "IV", "CM": "ZM", "LW": "LF", "RW": "RF", "ST": "ST"}
+POS_LISTE = "TW, LV, IV, RV, ZM, LF, RF, ST"
 
 
 def slot_pos(slot):

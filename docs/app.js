@@ -2,7 +2,7 @@
 /* Gramleagues – Website. Liest data/league.json (vom Bot geschrieben). */
 
 const POS_NAME = { GK: "Torwart", LB: "Linker Verteidiger", RB: "Rechter Verteidiger", CB: "Innenverteidiger", CM: "Zentrales Mittelfeld", LW: "Linker Flügel", RW: "Rechter Flügel", ST: "Sturm" };
-const POS_KURZ = { GK: "TW", LB: "LV", RB: "RV", CB: "IV", CM: "ZM", LW: "LA", RW: "RA", ST: "ST" };
+const POS_KURZ = { GK: "TW", LB: "LV", RB: "RV", CB: "IV", CM: "ZM", LW: "LF", RW: "RF", ST: "ST" };
 const pk = (p) => POS_KURZ[p] || p;
 const FORMATION = { GK: [0.07, 0.5], LB: [0.29, 0.12], CB1: [0.2, 0.39], CB2: [0.2, 0.61], RB: [0.29, 0.88], CM1: [0.48, 0.26], CM2: [0.43, 0.5], CM3: [0.48, 0.74], LW: [0.74, 0.16], ST: [0.81, 0.5], RW: [0.74, 0.84] };
 const FARBEN = ["#00C46A", "#FF4D6D", "#00B4D8", "#F2B705", "#9B5DE5", "#FF8C42", "#3DDC97", "#F15BB5", "#4CC9F0", "#C3F73A"];
@@ -372,7 +372,7 @@ function seiteRegeln() {
   app.innerHTML = `<h1>Regeln</h1><p class="leise">Kurzfassung. Eine Saison dauert einen Monat: Anmeldung vom 1. bis zum vorletzten Tag um 23:59, Turnier am letzten Tag, Siegerehrung um 20:00. Der Bot liest die Kommentare täglich um 12:00 und 0:00 ein.</p>
   <div class="regeln">
     <div class="karte"><h3>Team gründen</h3><ul><li>Kommentiere unter einem beliebigen Beitrag oder Reel von uns: <b>TEAM Name</b></li><li>Name 3–20 Zeichen, darf noch nicht vergeben sein</li><li>Likes auf den Team-Kommentar = Fans</li></ul></div>
-    <div class="karte"><h3>Mitspielen</h3><ul><li>Antworte auf den Team-Kommentar: <b>TW, LV, IV, RV, ZM, LA, RA, ST</b></li><li>Stammplatz frei? Dann bist du Stammspieler, sonst Ersatz auf dieser Position.</li><li>Ein Team pro Saison. Spielbereit mit 11 Stammspielern.</li></ul></div>
+    <div class="karte"><h3>Mitspielen</h3><ul><li>Antworte auf den Team-Kommentar: <b>TW, LV, IV, RV, ZM, LF, RF, ST</b></li><li>Stammplatz frei? Dann bist du Stammspieler, sonst Ersatz auf dieser Position.</li><li>Ein Team pro Saison. Spielbereit mit 11 Stammspielern.</li></ul></div>
     <div class="karte"><h3>Level</h3><ul><li>Likes auf deine Antwort = Level 0–20 (Level 20 ab 500 Likes)</li><li>+1 Punkt pro Stadionstufe (max. +5)</li><li>Max. 25 Punkte pro Spieler</li></ul></div>
     <div class="karte"><h3>Wechsel</h3><ul><li>Hat der Ersatz mehr Likes als der Stammspieler, spielt der Ersatz</li><li>Bei Gleichstand spielt der Stammspieler</li><li>Löscht ein Stammspieler seine Antwort, rückt der Ersatz nach</li></ul></div>
     <div class="karte"><h3>Fans & Stadion</h3><ul><li>Like auf den Teamnamen = Fan, Antwort <b>FAN</b> = Fan mit Namen</li>${st}<li>Jede Stadionstufe gibt jedem Spieler +1 Punkt</li></ul></div>

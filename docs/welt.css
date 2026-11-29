@@ -137,11 +137,11 @@ tr.weiter td:first-child { box-shadow: inset 3px 0 0 var(--gruen); }
   form button { padding: 0 12px; font-size: 14px; }
   #hinweis { display: none; }
   #kopf { padding: 10px 46px 8px; }
-  .knoepfe { flex-wrap: wrap; justify-content: center; gap: 6px 5px; margin: 9px -36px 0; }
-  .knoepfe button { flex: none; min-height: 36px; }
+  .knoepfe { flex-wrap: nowrap; justify-content: center; gap: 4px; margin: 9px -36px 0; }
+  .knoepfe button { flex: 1 1 auto; min-width: 0; min-height: 36px; white-space: nowrap; }
 }
 @media (max-width: 420px) {
-  .knoepfe button { padding: 5px 8px; font-size: 12.5px; }
+  .knoepfe button { padding: 5px 2px; font-size: clamp(11.5px, 3.5vw, 13px); }
   #zeile { font-size: 13px; }
   #unterzeile { font-size: 12px; }
   #kamera { right: 10px; gap: 6px; }

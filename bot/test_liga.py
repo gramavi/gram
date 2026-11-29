@@ -181,3 +181,8 @@ if __name__ == "__main__":
             fn()
             print("ok", name)
     print("All tests passed.")
+
+
+def test_fluegel_kuerzel():
+    for text, pos in [("LF", "LW"), ("rf", "RW"), ("LA", "LW"), ("RW", "RW")]:
+        assert liga.parse_antwort(text) == ("pos", pos)
