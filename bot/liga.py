@@ -18,6 +18,9 @@ SLOTS = ["GK", "LB", "CB1", "CB2", "RB", "CM1", "CM2", "CM3", "LW", "ST", "RW"]
 POS_REIHENFOLGE = ["GK", "LB", "RB", "CB", "CM", "LW", "RW", "ST"]
 # German codes are accepted too
 ALIAS = {"TW": "GK", "LV": "LB", "RV": "RB", "IV": "CB", "ZM": "CM", "LA": "LW", "RA": "RW"}
+DE = {v: k for k, v in ALIAS.items()}
+DE["ST"] = "ST"
+POS_LISTE = "TW, LV, IV, RV, ZM, LA, RA, ST"
 
 
 def slot_pos(slot):
@@ -39,11 +42,11 @@ def level(likes):
 
 
 STADIEN = [
-    {"stufe": 1, "name": "Backyard Pitch", "voll": 100},
-    {"stufe": 2, "name": "Sports Ground", "voll": 250},
-    {"stufe": 3, "name": "Stadium", "voll": 500},
-    {"stufe": 4, "name": "Arena", "voll": 1000},
-    {"stufe": 5, "name": "Mega Arena", "voll": 2000},   # top level from 1000 fans; seats shown up to 2000
+    {"stufe": 1, "name": "Bolzplatz", "voll": 100},
+    {"stufe": 2, "name": "Sportplatz", "voll": 250},
+    {"stufe": 3, "name": "Stadion", "voll": 500},
+    {"stufe": 4, "name": "Grossstadion", "voll": 1000},
+    {"stufe": 5, "name": "Megastadion", "voll": 2000},   # top level from 1000 fans; seats shown up to 2000
 ]
 
 
@@ -59,7 +62,7 @@ def stadion(stufe):
     return STADIEN[stufe - 1]
 
 
-# Each stadium level gives every player +1 point (Backyard Pitch +1 ... Mega Arena +5)
+# Jede Stadionstufe gibt jedem Spieler +1 Punkt (Bolzplatz +1 ... Megastadion +5)
 BONUS_PRO_STUFE = 1
 
 
@@ -271,17 +274,17 @@ def team_kommentar_verarbeiten(state, comment, media_id, eigener_name):
     if status != "ok":
         state["team_kommentare"][cid] = status
         if status == "ungueltig":
-            _antwort(state, cid, "Team names need 3 to 20 characters (letters, numbers, spaces). Example: TEAM Thunder FC")
+            _antwort(state, cid, "Teamnamen brauchen 3 bis 20 Zeichen (Buchstaben, Zahlen, Leerzeichen). Beispiel: TEAM FC Donner")
         else:
             _ausblenden(state, cid)
         return
     if any(t["name"].lower() == name.lower() for t in aktive_teams(state)):
         state["team_kommentare"][cid] = "vergeben"
-        _antwort(state, cid, f"The name {name} is already taken. Please pick another one.")
+        _antwort(state, cid, f"Der Name {name} ist schon vergeben. Bitte wähle einen anderen.")
         return
     state["team_kommentare"][cid] = "team"
     state["teams"][cid] = neues_team(comment, name, media_id)
-    _antwort(state, cid, f"{name} has been founded! Reply with your position (GK, LB, RB, CB, CM, LW, RW, ST) to join, or with FAN.")
+    _antwort(state, cid, f"{name} wurde gegründet! Antworte mit deiner Position ({POS_LISTE}), um mitzuspielen, oder mit FAN.")
 
 
 def stadion_pruefen(state, team):
@@ -289,7 +292,7 @@ def stadion_pruefen(state, team):
     if neu > team["max_stufe"]:
         team["max_stufe"] = neu
         st = stadion(neu)
-        _antwort(state, team["id"], f"{team['name']} now has {team_fans(team)} fans! The stadium grows to level {neu}: {st['name']}.")
+        _antwort(state, team["id"], f"{team['name']} hat jetzt {team_fans(team)} Fans! Das Stadion wächst auf Stufe {neu}: {st['name']}.")
 
 
 def antwort_verarbeiten(state, team, reply, eigener_name):
@@ -306,45 +309,45 @@ def antwort_verarbeiten(state, team, reply, eigener_name):
         if unangebracht(reply.get("text")):
             _ausblenden(state, rid)      # nur Unangebrachtes verschwindet, normales Mitreden bleibt sichtbar
         else:
-            _antwort(state, team["id"], f"@{user} Please reply with a position only (GK, LB, RB, CB, CM, LW, RW, ST) or with FAN.")
+            _antwort(state, team["id"], f"@{user} Bitte antworte nur mit einer Position ({POS_LISTE}) oder mit FAN.")
         return
 
     if art == "fan":
         anderes = fan_team(state, user)
         if anderes:
             state["verarbeitet"][rid] = "abgelehnt"
-            _antwort(state, team["id"], f"@{user} you are already a fan of {anderes['name']} this season.")
+            _antwort(state, team["id"], f"@{user} du bist diese Saison schon Fan von {anderes['name']}.")
             return
         state["verarbeitet"][rid] = "fan"
         team["fans_benannt"].append({"user": user, "reply_id": rid, "ts": reply["timestamp"]})
         voll = stadion(team["max_stufe"])["voll"]
-        _antwort(state, team["id"], f"@{user} now has a seat in the {team['name']} stadium ({team_fans(team)}/{voll}).")
+        _antwort(state, team["id"], f"@{user} hat jetzt einen Platz im Stadion von {team['name']} ({team_fans(team)}/{voll}).")
         stadion_pruefen(state, team)
         return
 
     anderes = spieler_team(state, user)
     if anderes:
         state["verarbeitet"][rid] = "abgelehnt"
-        _antwort(state, team["id"], f"@{user} you are already playing for {anderes['name']} this season.")
+        _antwort(state, team["id"], f"@{user} du spielst diese Saison schon für {anderes['name']}.")
         return
     for s in slots_fuer(pos):
         if not team["slots"][s]["stamm"]:
             team["slots"][s]["stamm"] = mitglied
             state["verarbeitet"][rid] = "stamm"
             n = stammelf_anzahl(team)
-            _antwort(state, team["id"], f"@{user} is {pos} for {team['name']} (starting XI {n}/11).")
+            _antwort(state, team["id"], f"@{user} ist {DE.get(pos, pos)} bei {team['name']} (Startelf {n}/11).")
             if n == 11:
-                _antwort(state, team["id"], f"{team['name']} is complete (11/11) and ready to play!")
+                _antwort(state, team["id"], f"{team['name']} ist komplett (11/11) und spielbereit!")
             return
     for s in slots_fuer(pos):
         if not team["slots"][s]["aw"]:
             team["slots"][s]["aw"] = mitglied
             state["verarbeitet"][rid] = "aw"
-            _antwort(state, team["id"], f"@{user}, you are the sub for {pos} at {team['name']}.")
+            _antwort(state, team["id"], f"@{user}, du bist Ersatz auf {DE.get(pos, pos)} bei {team['name']}.")
             return
     state["verarbeitet"][rid] = "voll"
-    frei = ", ".join(freie_positionen(team)) or "none"
-    _antwort(state, team["id"], f"@{user} {pos} is fully taken. Open: {frei}")
+    frei = ", ".join(DE.get(x, x) for x in freie_positionen(team)) or "keine"
+    _antwort(state, team["id"], f"@{user} {DE.get(pos, pos)} ist voll besetzt. Frei: {frei}")
 
 
 def team_abgleichen(state, team, like_count, replies):
@@ -364,7 +367,7 @@ def team_abgleichen(state, team, like_count, replies):
                 m["likes"] = r.get("like_count", 0) or 0
         if not slot["stamm"] and slot["aw"]:
             slot["stamm"], slot["aw"] = slot["aw"], None
-            _antwort(state, team["id"], f"@{slot['stamm']['user']} moves up into the starting XI of {team['name']} at {slot_pos(s)}.")
+            _antwort(state, team["id"], f"@{slot['stamm']['user']} rückt bei {team['name']} auf {DE.get(slot_pos(s), slot_pos(s))} in die Startelf.")
     team["fans_benannt"] = [f for f in team["fans_benannt"] if f["reply_id"] in nach_id]
     stadion_pruefen(state, team)
 
@@ -447,7 +450,7 @@ def _ko_sieger(a, b, teams, st):
 
 
 def _rundenname(spiele):
-    return {1: "Final", 2: "Semi-finals", 4: "Quarter-finals", 8: "Round of 16"}.get(spiele, f"Round of {spiele * 2}")
+    return {1: "Finale", 2: "Halbfinale", 4: "Viertelfinale", 8: "Achtelfinale"}.get(spiele, f"Runde der letzten {spiele * 2}")
 
 
 def turnier_berechnen(teams_dict, seed):
@@ -463,7 +466,7 @@ def turnier_berechnen(teams_dict, seed):
 
     if n == 2:
         fin = _ko_sieger(ids[0], ids[1], teams_dict, st)
-        turnier["playoffs"] = [{"name": "Final", "spiele": [fin]}]
+        turnier["playoffs"] = [{"name": "Finale", "spiele": [fin]}]
         verlierer = ids[1] if fin["sieger"] == ids[0] else ids[0]
         turnier["top3"] = [fin["sieger"], verlierer]
         turnier["meister"] = fin["sieger"]
@@ -478,7 +481,7 @@ def turnier_berechnen(teams_dict, seed):
             for h, a in runde:
                 spiele.append({"heim": h, "gast": a, "tore": list(ergebnis(st[h], st[a]))})
         tab = _tabelle(gids, spiele, teams_dict)
-        turnier["gruppen"].append({"name": "Group " + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[gi], "teams": gids, "spiele": spiele, "tabelle": tab})
+        turnier["gruppen"].append({"name": "Gruppe " + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[gi], "teams": gids, "spiele": spiele, "tabelle": tab})
         qualifiziert_sieger.append(tab[0])
         qualifiziert_zweite.append(tab[1])
 
@@ -488,7 +491,7 @@ def turnier_berechnen(teams_dict, seed):
     if g == 1:
         tab = turnier["gruppen"][0]["tabelle"]
         fin = _ko_sieger(tab[0]["team"], tab[1]["team"], teams_dict, st)
-        turnier["playoffs"] = [{"name": "Final", "spiele": [fin]}]
+        turnier["playoffs"] = [{"name": "Finale", "spiele": [fin]}]
         verlierer = tab[1]["team"] if fin["sieger"] == tab[0]["team"] else tab[0]["team"]
         turnier["top3"] = [fin["sieger"], verlierer, tab[2]["team"]]
         turnier["meister"] = fin["sieger"]

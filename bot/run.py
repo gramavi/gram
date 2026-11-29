@@ -81,8 +81,8 @@ def shoutout_text(state):
         rolle, m = liga.aufstellung(team)[slot]
         if m:
             spieler.append("@" + m["user"])
-    return (f"Shoutout to {team['name']}, champions of Gramleagues season {state['saison']['nr']}! "
-            f"Congrats {' '.join(spieler)}")
+    return (f"Shoutout an {team['name']}, Meister der Gramleagues Saison {state['saison']['nr']}! "
+            f"Gratulation {' '.join(spieler)}")
 
 
 def lauf(api, state, now, eigener_name):

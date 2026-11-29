@@ -363,7 +363,7 @@ function baueStadion(team, mitte) {
 
   // Teamschild
   const naechste = D.stadien[team.stufe];
-  const schild = new THREE.Sprite(new THREE.SpriteMaterial({ map: schildTextur([team.name, `${team.stadion} · ${UI.zahl(team.fans)} fans · strength ${team.staerke}`], farbe), depthWrite: false }));
+  const schild = new THREE.Sprite(new THREE.SpriteMaterial({ map: schildTextur([team.name, `${team.stadion} · ${UI.zahl(team.fans)} Fans · Stärke ${team.staerke}`], farbe), depthWrite: false }));
   const schildY = cfg.base + R * cfg.rise + (cfg.dach ? 14 : 10) + 6;
   schild.position.set(0, schildY, -aussenZ * 0.2);
   schild.scale.set(40, 10, 1);
@@ -885,7 +885,7 @@ function schilderZeichnen() {
         const el = schildAus(k++);
         el.className = "ns spieler";
         el.style.setProperty("--team", farbe);
-        el.innerHTML = `<i>${sp.m.punkte}</i>${sp.sl.pos} @${UI.esc(sp.m.user)}`;
+        el.innerHTML = `<i>${sp.m.punkte}</i>${UI.pk(sp.sl.pos)} @${UI.esc(sp.m.user)}`;
         const skal = Math.max(0.65, Math.min(1.1, 90 / kamera.position.distanceTo(w)));
         el.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-100%) scale(${skal})`;
         el.style.display = "block";
@@ -951,17 +951,17 @@ function kopfZeigen() {
   $("balken").hidden = !t;
   if (!t) {
     $("titel").innerHTML = "Gram<b>Leagues</b>";
-    $("tag").textContent = (D.saison ? "Season " + D.saison.nr : "") + (D.demo ? " · Demo" : "");
+    $("tag").textContent = (D.saison ? "Saison " + D.saison.nr : "") + (D.demo ? " · Demo" : "");
     $("zeile").innerHTML = UI.statusHTML(D);
-    $("unterzeile").textContent = D.teams.length ? `${D.teams.length} teams · ${D.teams.filter((x) => x.komplett).length} ready to play · tap a stadium` : "No teams yet – comment TEAM Your Name under the season post";
+    $("unterzeile").textContent = D.teams.length ? `${D.teams.length} Teams · ${D.teams.filter((x) => x.komplett).length} spielbereit · tippe auf ein Stadion` : "Noch keine Teams – kommentiere TEAM Dein Teamname unter einem unserer Beiträge";
   } else {
     const s = stadien.get(t.id);
     $("titel").textContent = t.name;
     $("tag").textContent = t.stadion;
-    $("zeile").innerHTML = `<b>${UI.zahl(Math.min(t.fans, t.kapazitaet))}</b>/${UI.zahl(t.kapazitaet)} fans · strength <b>${t.staerke}</b> · starting XI <b>${t.stammelf}/11</b>${t.behalten ? " · Top 3" : ""}`;
+    $("zeile").innerHTML = `<b>${UI.zahl(Math.min(t.fans, t.kapazitaet))}</b>/${UI.zahl(t.kapazitaet)} Fans · Stärke <b>${t.staerke}</b> · Startelf <b>${t.stammelf}/11</b>${t.behalten ? " · Top 3" : ""}`;
     $("kopf").style.setProperty("--team", UI.farbe(t));
     $("balken").firstElementChild.style.width = Math.min(100, (t.fans / t.kapazitaet) * 100) + "%";
-    $("unterzeile").textContent = s.naechste ? `${UI.zahl(Math.max(0, t.kapazitaet - t.fans))} more fans until the upgrade: ${s.naechste.name}` : "Top level reached – sold out at 2,000 fans";
+    $("unterzeile").textContent = s.naechste ? `Noch ${UI.zahl(Math.max(0, t.kapazitaet - t.fans))} Fans bis zum Aufstieg: ${s.naechste.name}` : "Höchste Stufe – ausverkauft bei 2000 Fans";
   }
   UI.tick();
 }
@@ -1004,7 +1004,7 @@ function finde(name) {
       const spielt = slot.spielt === (istAw ? "aw" : "stamm");
       const ziel = sp && spielt ? sp.kopf.clone().add(s.mitte) : s.mitte.clone().add(new THREE.Vector3(FORMATION[slot.slot][0] * FX, 3.3, FORMATION[slot.slot][1] * FZ));
       zeigeZiel(ziel, `@${m.user}`, 16);
-      meldung(`<b>@${UI.esc(m.user)}</b> is the ${istAw ? "sub" : "starter"} at ${slot.pos} for ${UI.esc(t.name)} · ${m.punkte} points (level ${m.level} from ${UI.zahl(m.likes)} likes + ${t.bonus} stadium)${spielt ? " · plays on matchday" : " · on the bench"}.`);
+      meldung(`<b>@${UI.esc(m.user)}</b> ist ${istAw ? "Ersatz" : "Stammspieler"} auf ${UI.pk(slot.pos)} bei ${UI.esc(t.name)} · ${m.punkte} Punkte (Level ${m.level} aus ${UI.zahl(m.likes)} Likes + ${t.bonus} Stadion)${spielt ? " · spielt am Spieltag" : " · auf der Bank"}.`);
       return;
     }
     const i = t.fans_benannt.findIndex((u) => u.toLowerCase() === q);
@@ -1013,12 +1013,12 @@ function finde(name) {
       const w = s.fanPos[i].clone().add(s.mitte);
       zeigeZiel(w, `@${t.fans_benannt[i]}`, 10);
       const p = s.plaetze[i];
-      const block = { N: "North", S: "South", W: "West", O: "East" }[p.seite];
-      meldung(`Found you! <b>@${UI.esc(t.fans_benannt[i])}</b> sits in the ${UI.esc(t.stadion)} of ${UI.esc(t.name)} · ${block} stand, row ${p.reihe + 1}.`);
+      const block = { N: "Nord", S: "Süd", W: "West", O: "Ost" }[p.seite];
+      meldung(`Gefunden! <b>@${UI.esc(t.fans_benannt[i])}</b> sitzt im ${UI.esc(t.stadion)} von ${UI.esc(t.name)} · Tribüne ${block}, Reihe ${p.reihe + 1}.`);
       return;
     }
   }
-  meldung(`We couldn\'t find <b>@${UI.esc(q)}</b>. Reply to a team comment with a position or <b>FAN</b> – the bot adds you within about 15 minutes.`);
+  meldung(`<b>@${UI.esc(q)}</b> wurde nicht gefunden. Antworte auf einen Team-Kommentar mit einer Position oder <b>FAN</b> – der Bot trägt dich um 12:00 oder 0:00 ein.`);
 }
 
 function zeigeZiel(w, text, abstand) {
@@ -1090,7 +1090,7 @@ function beschreibe(h) {
   const u = h.object.userData;
   if (u.typ === "spieler") {
     const m = u.sl.spielt === "aw" ? u.sl.aw : u.sl.stamm;
-    return { text: `${u.sl.pos} @${m.user} · ${m.punkte} pts`, user: m.user, team: u.team };
+    return { text: `${UI.pk(u.sl.pos)} @${m.user} · ${m.punkte} Pkt`, user: m.user, team: u.team };
   }
   if (u.typ === "fan") {
     const i = h.instanceId;
@@ -1107,7 +1107,7 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   if (!start || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) return;
   const b = beschreibe(treffer(e.clientX, e.clientY));
   if (!b) return;
-  if (b.statue) { meldung(`<b>★ @${UI.esc(b.statue)}</b> – statue for a monthly winner, at the biggest stadium of the league.`); return; }
+  if (b.statue) { meldung(`<b>★ @${UI.esc(b.statue)}</b> – Statue für einen Monatssieger, beim grössten Stadion der Liga.`); return; }
   if (!zustand.team || zustand.team.id !== b.team.id || b.stadion) {
     if (!zustand.team || zustand.team.id !== b.team.id) { oeffneTeam(b.team.id); return; }
   }
@@ -1171,7 +1171,7 @@ async function start_() {
     const r = await fetch("data/league.json?t=" + Date.now(), { cache: "no-store" });
     D = await r.json();
   } catch (e) {
-    $("wolken").querySelector(".wolkentext").textContent = "The league could not be loaded.";
+    $("wolken").querySelector(".wolkentext").textContent = "Die Liga konnte nicht geladen werden.";
     return;
   }
   let statuenNamen = [];

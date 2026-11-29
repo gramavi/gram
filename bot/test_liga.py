@@ -104,9 +104,9 @@ def test_ablauf():
     assert team["slots"]["ST"]["stamm"]["reply_id"] == aw and team["slots"]["ST"]["aw"] is None
     assert team["max_stufe"] == 2
     texte = [x[2] for x in api.gesendet if x[0] == "antwort"]
-    assert any("already taken" in x for x in texte)
-    assert any("already playing for FC Bergblitz" in x for x in texte)
-    assert any("grows to level 2: Sports Ground" in x for x in texte)
+    assert any("schon vergeben" in x for x in texte)
+    assert any("schon für FC Bergblitz" in x for x in texte)
+    assert any("wächst auf Stufe 2: Sportplatz" in x for x in texte)
 
     # Weitere Teams, Turnier, Saisonwechsel
     ids = [a]
