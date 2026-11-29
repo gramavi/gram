@@ -85,6 +85,16 @@ class InstagramAPI:
     def antworten(self, comment_id):
         return self._alle(f"{comment_id}/replies", {"fields": FELDER, "limit": 50})
 
+    def medium(self, media_id):
+        """Gibt den Post zurück oder None, wenn er gelöscht wurde."""
+        try:
+            return self._req("GET", media_id, {"fields": "id,timestamp"})
+        except ApiFehler as e:
+            fehler = (e.daten or {}).get("error", {})
+            if e.status in (400, 404) and fehler.get("code") == 100:
+                return None
+            raise
+
     def kommentar(self, comment_id):
         """Gibt den Kommentar zurück oder None, wenn er gelöscht wurde."""
         try:

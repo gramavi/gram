@@ -47,7 +47,11 @@ class FakeAPI:
 
     # API
     def medien(self):
-        return sorted(self.media, key=lambda m: m["timestamp"], reverse=True)
+        return sorted([m for m in self.media if not m.get("geloescht")], key=lambda m: m["timestamp"], reverse=True)
+
+    def medium(self, media_id):
+        m = next((m for m in self.media if m["id"] == media_id and not m.get("geloescht")), None)
+        return dict(m) if m else None
 
     def kommentare(self, media_id):
         return [self._aus(c) for c in self.c.values() if c["media"] == media_id and not c["parent"] and not c["geloescht"]]

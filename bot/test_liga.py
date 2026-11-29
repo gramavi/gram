@@ -146,6 +146,26 @@ def test_turniergroessen():
             assert tu["meister"] is None
 
 
+
+def test_saison_post_geloescht():
+    api = FakeAPI("gramleagues")
+    state = liga.neuer_zustand()
+    t = datetime(2026, 11, 3, 12, 0, tzinfo=liga.TZ)
+    alt = api.post("Season 1 #gramleagues", t)
+    c = api.kommentieren(alt["id"], "user-a", "TEAM Alte Truppe", t)
+    run.lauf(api, state, t, "gramleagues")
+    assert state["saison"]["media_id"] == alt["id"] and len(state["teams"]) == 1
+    # Post samt Kommentaren gelöscht, neuer Post auf Deutsch
+    alt["geloescht"] = True
+    api.loeschen(c)
+    t2 = datetime(2026, 11, 5, 12, 0, tzinfo=liga.TZ)
+    neu = api.post("Saison 1 #gramleagues", t2)
+    api.kommentieren(neu["id"], "user-b", "team Neue Truppe", t2)
+    run.lauf(api, state, t2, "gramleagues")
+    assert state["saison"]["media_id"] == neu["id"]
+    aktiv = [x["name"] for x in liga.aktive_teams(state)]
+    assert aktiv == ["Neue Truppe"], aktiv
+
 if __name__ == "__main__":
     random.seed(1)
     for name, fn in list(globals().items()):

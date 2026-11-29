@@ -28,9 +28,9 @@ def p(t):
     return liga.parse_zeit(t)
 
 
-def saison_post_finden(api, fenster):
+def saison_post_finden(api, fenster, ausser=None):
     frueheste = p(fenster["start"]) - timedelta(hours=6)
-    kandidaten = [m for m in api.medien() if HASHTAG in (m.get("caption") or "").lower() and p(m["timestamp"]) >= frueheste]
+    kandidaten = [m for m in api.medien() if HASHTAG in (m.get("caption") or "").lower() and p(m["timestamp"]) >= frueheste and m["id"] != ausser]
     kandidaten.sort(key=lambda m: p(m["timestamp"]))
     return kandidaten[0] if kandidaten else None
 
@@ -86,6 +86,16 @@ def lauf(api, state, now, eigener_name):
             state["saison"] = {"nr": nr, "media_id": media["id"], "permalink": media.get("permalink"), **fenster}
 
     s = state["saison"]
+    if s and state["turnier"] is None and api.medium(s["media_id"]) is None:
+        # Der Saison-Post wurde gelöscht: auf den nächsten Post mit dem Hashtag in diesem Monat wechseln.
+        # Teams, deren Kommentare mit dem alten Post verschwunden sind, lösen sich beim Abgleich von selbst auf.
+        neu = saison_post_finden(api, s, ausser=s["media_id"])
+        if neu:
+            print("Season post was deleted, switching to", neu["id"])
+            s["media_id"], s["permalink"] = neu["id"], neu.get("permalink")
+        else:
+            print("Season post was deleted, waiting for a new post with", HASHTAG)
+            return
     if s and state["turnier"] is None:
         synchronisieren(api, state, eigener_name)
         if now >= p(s["anmeldeschluss"]):
