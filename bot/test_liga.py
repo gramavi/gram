@@ -1,4 +1,6 @@
 """Tests: python3 bot/test_liga.py"""
+import os
+os.environ.setdefault("BOT_ANTWORTEN", "an")  # Tests prüfen auch das Antworten
 import random
 import sys
 from datetime import datetime, timedelta

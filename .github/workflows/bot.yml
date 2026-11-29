@@ -30,6 +30,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_USERNAME: ${{ vars.IG_USERNAME }}
+          BOT_ANTWORTEN: ${{ vars.BOT_ANTWORTEN }}
         run: |
           git config user.name "gramleagues-bot"
           git config user.email "bot@users.noreply.github.com"
