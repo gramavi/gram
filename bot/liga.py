@@ -250,8 +250,8 @@ POS_WOERTER = {
     "RB": ["rv", "rb", "rechtsverteidiger", "rechter verteidiger", "verteidiger rechts"],
     "CB": ["iv", "cb", "innenverteidiger", "verteidiger", "verteidigung", "abwehr", "innenverteidigung"],
     "CM": ["zm", "cm", "mittelfeld", "mittelfeldspieler", "zentrales mittelfeld", "zentrale mittelfeld", "zentral", "dm", "om", "zdm", "zom"],
-    "LW": ["lf", "la", "lw", "linksaussen", "linksaußen", "linker flügel", "linker fluegel", "flügel links", "linkes mittelfeld", "lm"],
-    "RW": ["rf", "ra", "rw", "rechtsaussen", "rechtsaußen", "rechter flügel", "rechter fluegel", "flügel rechts", "rechtes mittelfeld", "rm"],
+    "LW": ["lf", "la", "lw", "linksflügel", "linksfluegel", "linksaussen", "linksaußen", "linker flügel", "linker fluegel", "flügel links", "linkes mittelfeld", "lm"],
+    "RW": ["rf", "ra", "rw", "rechtsflügel", "rechtsfluegel", "rechtsaussen", "rechtsaußen", "rechter flügel", "rechter fluegel", "flügel rechts", "rechtes mittelfeld", "rm"],
     "ST": ["st", "sturm", "stürmer", "stuermer", "striker", "mittelstürmer", "angriff", "angreifer", "mst"],
 }
 WORT_POS = {w: p for p, ws in POS_WOERTER.items() for w in ws}
@@ -307,7 +307,9 @@ def parse_antwort(text):
     t = ALIAS.get(t, t) or t
     if t in POSITIONEN:
         return "pos", t
-    eigene, _ = zuordnungen(text)
+    # @-Erwähnungen ganz vorne setzt Instagram beim Antworten oft selbst ein -> gehören nicht zur Position
+    ohne = re.sub(r"^\s*(?:@[\w.]+[\s,:]*)+", "", text or "")
+    eigene, _ = zuordnungen(ohne)
     if eigene:
         return eigene
     return "ungueltig", None
@@ -467,7 +469,7 @@ def antwort_verarbeiten(state, team, reply, eigener_name):
     if rid in state["verarbeitet"] or user.lower() == (eigener_name or "").lower():
         return
     art, pos = parse_antwort(reply.get("text"))
-    if art == "ungueltig" and zuordnungen(reply.get("text"))[1]:
+    if art == "ungueltig" and zuordnungen(re.sub(r"^\s*(?:@[\w.]+[\s,:]*)+", "", reply.get("text") or ""))[1]:
         art = None   # nur Freunde erwähnt, selbst keine Position
     likes = reply.get("like_count", 0) or 0
     mitglied = {"user": user, "reply_id": rid, "ts": reply["timestamp"], "likes": likes}

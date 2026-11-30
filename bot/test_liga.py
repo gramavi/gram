@@ -257,6 +257,12 @@ def test_bestaetigung_auch_wenn_antworten_aus(monkeypatch):
     assert len(api.gesendet) == n
 
 
+def test_antworten_mit_erwaehnung_vorne():
+    assert liga.parse_antwort("@leon_lkhl Sturm") == ("pos", "ST")
+    assert liga.parse_antwort("@warneckelinus Linker Flügel") == ("pos", "LW")
+    assert liga.parse_antwort("@mxx_br77 Bester Rechtsflügel Deutschlands (wer ist julius)") == ("pos", "RW")
+
+
 def test_zuordnungen():
     assert liga.zuordnungen("FC Galaxy @amef.11 ZM? Ich IV") == (("pos", "CB"), [("amef.11", "CM")])
     assert liga.zuordnungen("Name:Profispieler.  Psition: Torwart") == (("pos", "GK"), [])

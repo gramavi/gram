@@ -68,6 +68,9 @@ def synchronisieren(api, state, eigener_name):
             antworten += api.antworten(th)
         liga.team_abgleichen(state, team, info.get("like_count", 0), antworten)
         for r in antworten:
+            # unverständliche Antworten werden bei jedem Lauf neu geprüft (der Bot lernt dazu)
+            if state["verarbeitet"].get(r["id"]) in ("ungueltig", "erwaehnung"):
+                del state["verarbeitet"][r["id"]]
             if r["id"] not in state["verarbeitet"] and p(r["timestamp"]) < schluss:
                 neu.append((p(r["timestamp"]), team["id"], r))
     neu.sort(key=lambda x: (x[0], x[2]["id"]))
