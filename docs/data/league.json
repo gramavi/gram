@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-30T18:43:06.566546+01:00",
+ "stand": "2026-11-30T19:43:18.892816+01:00",
  "status": "anmeldung",
  "saison": {
   "nr": 1,
@@ -433,7 +433,12 @@
       "level": 1,
       "punkte": 2
      },
-     "aw": null,
+     "aw": {
+      "user": "konrad.vlk",
+      "likes": 0,
+      "level": 0,
+      "punkte": 1
+     },
      "spielt": "stamm"
     },
     {
