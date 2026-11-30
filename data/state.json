@@ -380,15 +380,30 @@
      "aw": null
     },
     "LW": {
-     "stamm": null,
+     "stamm": {
+      "user": "warneckelinus",
+      "reply_id": "18041605982852693",
+      "ts": "2026-11-30T12:52:24+0000",
+      "likes": 3
+     },
      "aw": null
     },
     "ST": {
-     "stamm": null,
+     "stamm": {
+      "user": "leon_lkhl",
+      "reply_id": "18041944748651191",
+      "ts": "2026-11-30T12:50:41+0000",
+      "likes": 4
+     },
      "aw": null
     },
     "RW": {
-     "stamm": null,
+     "stamm": {
+      "user": "jim.brnd",
+      "reply_id": "18017572544968867",
+      "ts": "2026-11-30T12:52:42+0000",
+      "likes": 3
+     },
      "aw": null
     }
    },
@@ -468,9 +483,9 @@
   "17910983250593533": "stamm",
   "18121066048806496": "ungueltig",
   "17991688176109603": "ungueltig",
-  "18041944748651191": "erwaehnung",
-  "18041605982852693": "erwaehnung",
-  "18017572544968867": "ungueltig"
+  "18041944748651191": "stamm",
+  "18041605982852693": "stamm",
+  "18017572544968867": "stamm"
  },
  "team_kommentare": {
   "18109373765346771": "team",
@@ -486,5 +501,5 @@
  "shoutout": false,
  "archiv": [],
  "aktionen": [],
- "letzter_lauf": "2026-11-30T16:54:42.596709+01:00"
+ "letzter_lauf": "2026-11-30T17:05:11.861821+01:00"
 }
