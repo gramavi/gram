@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import liga
-from instagram import Instagram
+from instagram import InstagramAPI as Instagram
 api = Instagram(os.environ["IG_TOKEN"], os.environ["IG_USER_ID"])
 for m in api.medien()[:10]:
     ks = api.kommentare(m["id"])
