@@ -203,6 +203,11 @@ def test_team_namen_tolerant():
     assert liga.parse_team("Team FC Schwarzwaldbären Chef:Maximilianmeier.  Torwart: Niklaus") == ("ok", "FC Schwarzwaldbären")
     assert liga.parse_team("Team FC Galaxy Zürich Nord West") == ("ok", "FC Galaxy Zürich")
     assert liga.parse_team("Team FC Basel: wir suchen Spieler") == ("ok", "FC Basel")
+    assert liga.parse_team("Fc Niedersachsen ich spiele als stürmer") == ("ok", "FC Niedersachsen")
+    assert liga.parse_team("TEAM TSV Gruiten Position: Torwart") == ("ok", "TSV Gruiten")
+    assert liga.parse_team("Team TSV Gruiten Position") == ("ok", "TSV Gruiten")
+    assert liga.parse_team("Team FC Sturm") == ("ok", "FC Sturm")
+    assert liga.parse_team("FC Basel ist mein Lieblingsverein")[0] is None
     # Vereinsnamen ohne TEAM
     assert liga.parse_team("FC Galaxy") == ("ok", "FC Galaxy")
     assert liga.parse_team("FC Galaxy 🔥🔥") == ("ok", "FC Galaxy")
@@ -288,3 +293,21 @@ def test_positionen_im_gruendungskommentar():
     assert ta["slots"]["ST"]["stamm"]["user"] == "lena"
     assert ta["slots"]["GK"]["aw"] is None
     # Gründer löscht Kommentar -> Team weg
+
+
+def test_weiterer_kommentar_des_gruenders():
+    from datetime import datetime
+    tz = liga.TZ
+    api = FakeAPI("gramleagues")
+    state = liga.neuer_zustand()
+    post = api.post("Reel", datetime(2026, 12, 2, 12, tzinfo=tz))["id"]
+    a = api.kommentieren(post, "sandi", "Team FC Badenwürttemberg Position: Torwart", datetime(2026, 12, 3, 9, tzinfo=tz))
+    th = api.kommentieren(post, "sandi", "Wer bei FC Badenwürttemberg mitspielen will soll hier drunter antworten ich spiele als tw", datetime(2026, 12, 3, 9, 5, tzinfo=tz))
+    theo = api.kommentieren(post, "theo", "Fc Niedersachsen ich spiele als stürmer", datetime(2026, 12, 3, 9, 6, tzinfo=tz))
+    run.lauf(api, state, datetime(2026, 12, 3, 9, 15, tzinfo=tz), "gramleagues")
+    assert th not in state["teams"] and state["teams"][a]["threads"] == [th]
+    assert state["teams"][theo]["name"] == "FC Niedersachsen" and state["teams"][theo]["slots"]["ST"]["stamm"]["user"] == "theo"
+    api.kommentieren(post, "kim", "IV", datetime(2026, 12, 3, 10, tzinfo=tz), parent=th)
+    run.lauf(api, state, datetime(2026, 12, 3, 10, 15, tzinfo=tz), "gramleagues")
+    run.lauf(api, state, datetime(2026, 12, 3, 10, 30, tzinfo=tz), "gramleagues")
+    assert state["teams"][a]["slots"]["CB1"]["stamm"]["user"] == "kim"

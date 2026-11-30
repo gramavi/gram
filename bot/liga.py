@@ -158,17 +158,42 @@ VEREIN_HINTEN = r"(?:fc|sc|cf|united|city|club|04|05|09|1899|1900)"
 VEREIN_RE = re.compile(rf"^(?:{VEREIN_VORNE}\s+\S.*|.*\S\s+{VEREIN_HINTEN})$", re.I)
 
 
+LABEL_WOERTER = {"position", "pos", "psition", "positon", "name", "kapitän", "kapitaen", "captain", "trainer", "spieler", "rolle", "ich", "und", "wir"}
+KUERZEL_GROSS = {"fc", "sc", "ac", "as", "sv", "fk", "sk", "bsc", "tsv", "sg", "cf", "cd", "ud", "ssc", "fsv", "vfr"}
+
+
+def _name_putzen(name):
+    w = name.split()
+    # "TSV Gruiten Position" -> "TSV Gruiten"; "FC Sturm" bleibt (mind. 2 Wörter übrig)
+    while len(w) > 2 and (w[-1].lower() in LABEL_WOERTER or w[-1].lower() in WORT_POS):
+        w.pop()
+    w = [x.upper() if x.lower() in KUERZEL_GROSS else x for x in w]
+    return " ".join(w)
+
+
 def _vereinsname(text):
     zeile = (text or "").strip().split("\n")[0]
     teil = NAME_TEIL.match(zeile)
     if not teil:
         return None, None
     name = " ".join(teil.group(0).split()).strip(" .-'&")
+    nachher = zeile[teil.end():].lstrip()
+    # "Fc Niedersachsen ich spiele als stürmer": Name endet beim ersten kleingeschriebenen Wort
+    woerter = name.split()
+    k = 0
+    while k < len(woerter) and (woerter[k][0].isupper() or woerter[k][0].isdigit() or woerter[k].lower() in KUERZEL_GROSS or re.fullmatch(VEREIN_VORNE, woerter[k], re.I)):
+        k += 1
+    if 0 < k < len(woerter):
+        rest = " ".join(woerter[k:]) + " " + nachher
+        # der Rest muss eine Position (für den Gründer) enthalten, sonst ist es ein normaler Satz
+        if zuordnungen(rest)[0] is None:
+            return None, None
+        name, nachher = " ".join(woerter[:k]), ""
     # Nach dem Namen darf nur Deko (Emojis, Satzzeichen) oder eine @-Erwähnung folgen:
     # "FC Galaxy 🔥" und "FC Galaxy @freund ZM? Ich IV" ja, "FC Basel ist mein Lieblingsverein" nein
-    nachher = zeile[teil.end():].lstrip()
     if nachher.startswith("@"):
         nachher = ""
+    name = _name_putzen(name)
     if re.search(r"[A-Za-zÀ-ÿ0-9]", nachher) or not VEREIN_RE.match(name) or len(name.split()) > 3:
         return None, None
     if not NAME_OK.match(name) or "_" in name or unangebracht(name):
@@ -192,6 +217,7 @@ def parse_team(text):
     # Name endet beim ersten Emoji, Satzzeichen (! ? , : ;) oder Hashtag: "TEAM FC Basel 🔥 wer macht mit?" -> "FC Basel"
     teil = NAME_TEIL.match(rest)
     name = " ".join((teil.group(0) if teil else rest).split()).strip(" .-'&")
+    name = _name_putzen(name)
     if len(name) > 20:
         # Ab einer Beschriftung wie "Kapitän: ..." oder "Position: ..." gehört nichts mehr zum Namen
         vor = re.split(r"\s+[^\s:]+\s*:", rest)[0]
@@ -379,7 +405,16 @@ def team_kommentar_verarbeiten(state, comment, media_id, eigener_name):
         return
     if (comment.get("username") or "").lower() == (eigener_name or "").lower():
         return
-    status, name = parse_team(comment.get("text"))
+    # Gründer schreibt einen weiteren Kommentar zu seinem Team ("Wer bei FC X mitspielen will, antwortet hier"):
+    # Antworten darunter zählen ebenfalls für das Team.
+    autor = (comment.get("username") or "").lower()
+    text = comment.get("text") or ""
+    for t in aktive_teams(state):
+        if (t.get("gruender") or "").lower() == autor and t["name"].lower() in text.lower():
+            state["team_kommentare"][cid] = "thread"
+            t.setdefault("threads", []).append(cid)
+            return
+    status, name = parse_team(text)
     if status is None:
         # normaler Kommentar, kein Team: nur ausblenden, wenn er unangebracht ist
         if cid not in state["team_kommentare"] and unangebracht(comment.get("text")):
