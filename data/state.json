@@ -270,7 +270,7 @@
    "gruender": "f_a_pro",
    "erstellt": "2026-11-29T20:38:34+0000",
    "media_id": "18105266927382776",
-   "likes": 0,
+   "likes": 1,
    "fans_benannt": [],
    "slots": {
     "GK": {
@@ -286,9 +286,74 @@
       "user": "f_a_pro",
       "reply_id": "18123977903319002",
       "ts": "2026-11-29T20:38:34+0000",
-      "likes": 0,
+      "likes": 1,
       "gruender": true
      },
+     "aw": null
+    },
+    "CB2": {
+     "stamm": null,
+     "aw": null
+    },
+    "RB": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM1": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM2": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM3": {
+     "stamm": null,
+     "aw": null
+    },
+    "LW": {
+     "stamm": null,
+     "aw": null
+    },
+    "ST": {
+     "stamm": null,
+     "aw": null
+    },
+    "RW": {
+     "stamm": null,
+     "aw": null
+    }
+   },
+   "max_stufe": 1,
+   "behalten": 0,
+   "aufgeloest": false,
+   "gruender_geprueft": true
+  },
+  "18095777375235753": {
+   "id": "18095777375235753",
+   "name": "TSV Gruiten Position",
+   "gruender": "mxx_br77",
+   "erstellt": "2026-11-30T12:43:32+0000",
+   "media_id": "18105266927382776",
+   "likes": 3,
+   "fans_benannt": [],
+   "slots": {
+    "GK": {
+     "stamm": {
+      "user": "mxx_br77",
+      "reply_id": "18095777375235753",
+      "ts": "2026-11-30T12:43:32+0000",
+      "likes": 3,
+      "gruender": true
+     },
+     "aw": null
+    },
+    "LB": {
+     "stamm": null,
+     "aw": null
+    },
+    "CB1": {
+     "stamm": null,
      "aw": null
     },
     "CB2": {
@@ -333,18 +398,23 @@
  "verarbeitet": {
   "18128224532315543": "stamm",
   "17910983250593533": "stamm",
-  "18121066048806496": "ungueltig"
+  "18121066048806496": "ungueltig",
+  "17991688176109603": "ungueltig",
+  "18041944748651191": "erwaehnung",
+  "18041605982852693": "erwaehnung",
+  "18017572544968867": "ungueltig"
  },
  "team_kommentare": {
   "18109373765346771": "team",
   "18417632683087137": "team",
   "18101188388098502": "team",
   "18118119083179570": "team",
-  "18123977903319002": "team"
+  "18123977903319002": "team",
+  "18095777375235753": "team"
  },
  "turnier": null,
  "shoutout": false,
  "archiv": [],
  "aktionen": [],
- "letzter_lauf": "2026-11-30T13:32:25.269875+01:00"
+ "letzter_lauf": "2026-11-30T15:03:56.863373+01:00"
 }
