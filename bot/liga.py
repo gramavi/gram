@@ -218,6 +218,62 @@ def parse_team(text):
     return "ok", name
 
 
+POS_WOERTER = {
+    "GK": ["tw", "gk", "torwart", "torhüter", "torhueter", "goalie", "goali", "goalkeeper", "keeper", "goaly"],
+    "LB": ["lv", "lb", "linksverteidiger", "linker verteidiger", "verteidiger links"],
+    "RB": ["rv", "rb", "rechtsverteidiger", "rechter verteidiger", "verteidiger rechts"],
+    "CB": ["iv", "cb", "innenverteidiger", "verteidiger", "verteidigung", "abwehr", "innenverteidigung"],
+    "CM": ["zm", "cm", "mittelfeld", "mittelfeldspieler", "zentrales mittelfeld", "zentrale mittelfeld", "zentral", "dm", "om", "zdm", "zom"],
+    "LW": ["lf", "la", "lw", "linksaussen", "linksaußen", "linker flügel", "linker fluegel", "flügel links", "linkes mittelfeld", "lm"],
+    "RW": ["rf", "ra", "rw", "rechtsaussen", "rechtsaußen", "rechter flügel", "rechter fluegel", "flügel rechts", "rechtes mittelfeld", "rm"],
+    "ST": ["st", "sturm", "stürmer", "stuermer", "striker", "mittelstürmer", "angriff", "angreifer", "mst"],
+}
+WORT_POS = {w: p for p, ws in POS_WOERTER.items() for w in ws}
+TOKEN_RE = re.compile(r"@[\w.]+|[\wÀ-ÿ]+", re.I)
+
+
+def zuordnungen(text):
+    """Liest Positionen aus freiem Text.
+
+    Gibt (eigene, andere) zurück: eigene = ('pos', POS) / ('fan', None) / None für den Verfasser,
+    andere = [(user, POS)] für Erwähnungen wie "@freund ZM".
+    "FC Galaxy @amef.11 ZM? Ich IV" -> (('pos', 'CB'), [('amef.11', 'CM')])
+    """
+    toks = TOKEN_RE.findall(text or "")
+    eigene, andere, offen = None, [], None   # offen = zuletzt erwähnter User, der noch keine Position hat
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if t.startswith("@"):
+            offen = t[1:].rstrip(".")
+            i += 1
+            continue
+        tl = t.lower()
+        zwei = (tl + " " + toks[i + 1].lower()) if i + 1 < len(toks) else ""
+        if zwei in WORT_POS:
+            pos, i = WORT_POS[zwei], i + 2
+        elif tl in WORT_POS:
+            pos, i = WORT_POS[tl], i + 1
+        elif tl == "fan":
+            if offen is None and eigene is None:
+                eigene = ("fan", None)
+            offen = None
+            i += 1
+            continue
+        else:
+            if tl in ("ich", "und", "mich", "me", "i"):
+                offen = None   # "Ich IV" -> gehört dem Verfasser
+            i += 1
+            continue
+        if offen:
+            if offen.lower() not in [u.lower() for u, _ in andere]:
+                andere.append((offen, pos))
+            offen = None
+        elif eigene is None:
+            eigene = ("pos", pos)
+    return eigene, andere
+
+
 def parse_antwort(text):
     t = MENTION_RE.sub("", (text or "").strip()).strip().upper()
     if t == "FAN":
@@ -225,6 +281,9 @@ def parse_antwort(text):
     t = ALIAS.get(t, t) or t
     if t in POSITIONEN:
         return "pos", t
+    eigene, _ = zuordnungen(text)
+    if eigene:
+        return eigene
     return "ungueltig", None
 
 
@@ -339,9 +398,24 @@ def team_kommentar_verarbeiten(state, comment, media_id, eigener_name):
         _antwort(state, cid, f"Der Name {name} ist schon vergeben. Bitte wähle einen anderen.", wichtig=True)
         return
     state["team_kommentare"][cid] = "team"
-    state["teams"][cid] = neues_team(comment, name, media_id)
+    team = state["teams"][cid] = neues_team(comment, name, media_id)
+    gruender_positionen(state, team, comment)
     _antwort(state, cid, f"Dein Team {name} wurde gegründet! Hol deine Freunde dazu und gewinnt die Liga. Viel Erfolg! ⚽ "
                          f"Positionen: {POS_LISTE} – oder FAN.", wichtig=True)
+
+
+def gruender_positionen(state, team, comment):
+    """Positionen im Gründungskommentar: "Team FC X Position: Torwart" / "FC Galaxy @freund ZM? Ich IV"."""
+    team["gruender_geprueft"] = True
+    text, name, cid = comment.get("text") or "", team["name"], team["id"]
+    k = text.lower().find(name.lower())
+    rest = text[k + len(name):] if k >= 0 else ""
+    eigene, _ = zuordnungen(rest)
+    gruender = comment.get("username") or team.get("gruender") or ""
+    if eigene and eigene[0] == "pos" and gruender:
+        m = {"user": gruender, "reply_id": cid, "ts": comment.get("timestamp") or team["erstellt"], "likes": comment.get("like_count", 0) or 0, "gruender": True}
+        platz_vergeben(state, team, gruender, eigene[1], m, None)
+    erwaehnte_eintragen(state, team, rest, cid, gruender)
 
 
 def stadion_pruefen(state, team):
@@ -358,6 +432,8 @@ def antwort_verarbeiten(state, team, reply, eigener_name):
     if rid in state["verarbeitet"] or user.lower() == (eigener_name or "").lower():
         return
     art, pos = parse_antwort(reply.get("text"))
+    if art == "ungueltig" and zuordnungen(reply.get("text"))[1]:
+        art = None   # nur Freunde erwähnt, selbst keine Position
     likes = reply.get("like_count", 0) or 0
     mitglied = {"user": user, "reply_id": rid, "ts": reply["timestamp"], "likes": likes}
 
@@ -382,15 +458,44 @@ def antwort_verarbeiten(state, team, reply, eigener_name):
         stadion_pruefen(state, team)
         return
 
+    erwaehnte_eintragen(state, team, reply.get("text"), rid, user)
+    if art is None:
+        state["verarbeitet"][rid] = "erwaehnung"
+        return
+    # Wurde der User schon von jemandem erwähnt und antwortet jetzt selbst: seine Antwort zählt (Likes)
+    for sl in SLOTS:
+        for rolle in ("stamm", "aw"):
+            m = team["slots"][sl][rolle]
+            if m and m.get("erwaehnt") and m["user"].lower() == user.lower():
+                m.update({"reply_id": rid, "ts": reply["timestamp"], "likes": likes, "erwaehnt": False})
+                state["verarbeitet"][rid] = rolle
+                return
+    platz_vergeben(state, team, user, pos, mitglied, rid)
+
+
+def erwaehnte_eintragen(state, team, text, quelle_id, autor):
+    """Erwähnte Freunde ("@freund ZM") bekommen ihre Position; sie hängen am Kommentar, in dem sie erwähnt wurden."""
+    _, andere = zuordnungen(text)
+    for u, pos in andere:
+        if u.lower() == (autor or "").lower() or spieler_team(state, u):
+            continue
+        m = {"user": u, "reply_id": quelle_id, "ts": None, "likes": 0, "erwaehnt": True}
+        platz_vergeben(state, team, u, pos, m, None)
+
+
+def platz_vergeben(state, team, user, pos, mitglied, rid):
+    def merke(wert):
+        if rid:
+            state["verarbeitet"][rid] = wert
     anderes = spieler_team(state, user)
     if anderes:
-        state["verarbeitet"][rid] = "abgelehnt"
+        merke("abgelehnt")
         _antwort(state, team["id"], f"@{user} du spielst diese Saison schon für {anderes['name']}.")
         return
     for s in slots_fuer(pos):
         if not team["slots"][s]["stamm"]:
             team["slots"][s]["stamm"] = mitglied
-            state["verarbeitet"][rid] = "stamm"
+            merke("stamm")
             n = stammelf_anzahl(team)
             _antwort(state, team["id"], f"@{user} ist {DE.get(pos, pos)} bei {team['name']} (Startelf {n}/11).")
             if n == 11:
@@ -399,10 +504,10 @@ def antwort_verarbeiten(state, team, reply, eigener_name):
     for s in slots_fuer(pos):
         if not team["slots"][s]["aw"]:
             team["slots"][s]["aw"] = mitglied
-            state["verarbeitet"][rid] = "aw"
+            merke("aw")
             _antwort(state, team["id"], f"@{user}, du bist Ersatz auf {DE.get(pos, pos)} bei {team['name']}.")
             return
-    state["verarbeitet"][rid] = "voll"
+    merke("voll")
     frei = ", ".join(DE.get(x, x) for x in freie_positionen(team)) or "keine"
     _antwort(state, team["id"], f"@{user} {DE.get(pos, pos)} ist voll besetzt. Frei: {frei}")
 
@@ -411,6 +516,7 @@ def team_abgleichen(state, team, like_count, replies):
     """Likes aktualisieren, gelöschte Antworten entfernen, AW nachrücken lassen."""
     team["likes"] = like_count or 0
     nach_id = {r["id"]: r for r in replies}
+    nach_id[team["id"]] = {"id": team["id"], "like_count": like_count or 0}
     for s in SLOTS:
         slot = team["slots"][s]
         for rolle in ("stamm", "aw"):
@@ -420,7 +526,7 @@ def team_abgleichen(state, team, like_count, replies):
             r = nach_id.get(m["reply_id"])
             if r is None:
                 slot[rolle] = None
-            else:
+            elif not m.get("erwaehnt"):
                 m["likes"] = r.get("like_count", 0) or 0
         if not slot["stamm"] and slot["aw"]:
             slot["stamm"], slot["aw"] = slot["aw"], None

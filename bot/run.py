@@ -61,6 +61,8 @@ def synchronisieren(api, state, eigener_name):
         if info is None:
             team["aufgeloest"] = True
             continue
+        if not team.get("gruender_geprueft"):   # ältere Teams: Positionen aus dem Gründungskommentar nachtragen
+            liga.gruender_positionen(state, team, info)
         antworten = api.antworten(team["id"])
         liga.team_abgleichen(state, team, info.get("like_count", 0), antworten)
         for r in antworten:

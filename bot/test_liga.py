@@ -36,7 +36,8 @@ def test_parser():
     assert liga.parse_antwort("  cm ") == ("pos", "CM")
     assert liga.parse_antwort("zm") == ("pos", "CM") and liga.parse_antwort("TW") == ("pos", "GK")
     assert liga.parse_antwort("fan") == ("fan", None)
-    assert liga.parse_antwort("Stürmer bitte")[0] == "ungueltig"
+    assert liga.parse_antwort("Stürmer bitte") == ("pos", "ST")  # Freitext wird jetzt verstanden
+    assert liga.parse_antwort("Hallo!")[0] == "ungueltig"
     assert liga.parse_team("TEAM FC Bergblitz") == ("ok", "FC Bergblitz")
     assert liga.parse_team("team   Los  Adlers ") == ("ok", "Los Adlers")
     assert liga.parse_team("TEAM ab")[0] == "ungueltig"
@@ -249,3 +250,41 @@ def test_bestaetigung_auch_wenn_antworten_aus(monkeypatch):
     n = len(api.gesendet)
     run.lauf(api, state, datetime(2026, 12, 3, 9, 30, tzinfo=tz), "gramleagues")
     assert len(api.gesendet) == n
+
+
+def test_zuordnungen():
+    assert liga.zuordnungen("FC Galaxy @amef.11 ZM? Ich IV") == (("pos", "CB"), [("amef.11", "CM")])
+    assert liga.zuordnungen("Name:Profispieler.  Psition: Torwart") == (("pos", "GK"), [])
+    assert liga.zuordnungen("Ich spiele Stürmer") == (("pos", "ST"), [])
+    assert liga.zuordnungen("linker Flügel bitte") == (("pos", "LW"), [])
+    assert liga.zuordnungen("@a.b TW @c_d ST") == (None, [("a.b", "GK"), ("c_d", "ST")])
+    assert liga.zuordnungen("Bin Fan!") == (("fan", None), [])
+    assert liga.zuordnungen("Coole Sache") == (None, [])
+
+
+def test_positionen_im_gruendungskommentar():
+    from datetime import datetime
+    tz = liga.TZ
+    api = FakeAPI("gramleagues")
+    state = liga.neuer_zustand()
+    post = api.post("Reel", datetime(2026, 12, 2, 12, tzinfo=tz))["id"]
+    a = api.kommentieren(post, "sandi", "Team FC Badenwürttemberg Name:Profispieler.  Psition: Torwart", datetime(2026, 12, 3, 9, tzinfo=tz), likes=7)
+    b = api.kommentieren(post, "fpro", "FC Galaxy @amef.11 ZM? Ich IV", datetime(2026, 12, 3, 9, 5, tzinfo=tz))
+    run.lauf(api, state, datetime(2026, 12, 3, 9, 15, tzinfo=tz), "gramleagues")
+    ta, tb = state["teams"][a], state["teams"][b]
+    assert ta["slots"]["GK"]["stamm"]["user"] == "sandi" and ta["slots"]["GK"]["stamm"]["likes"] == 7
+    assert tb["slots"]["CB1"]["stamm"]["user"] == "fpro"
+    assert tb["slots"]["CM1"]["stamm"]["user"] == "amef.11" and tb["slots"]["CM1"]["stamm"]["erwaehnt"]
+    # amef.11 antwortet selbst -> seine Antwort zählt (Likes), kein Doppel-Eintrag
+    r = api.kommentieren(post, "amef.11", "ZM", datetime(2026, 12, 3, 10, tzinfo=tz), likes=12, parent=b)
+    run.lauf(api, state, datetime(2026, 12, 3, 10, 15, tzinfo=tz), "gramleagues")
+    run.lauf(api, state, datetime(2026, 12, 3, 10, 30, tzinfo=tz), "gramleagues")
+    m = tb["slots"]["CM1"]["stamm"]
+    assert m["reply_id"] == r and m["likes"] == 12 and not m["erwaehnt"]
+    assert sum(1 for s in liga.SLOTS for ro in ("stamm", "aw") if tb["slots"][s][ro] and tb["slots"][s][ro]["user"] == "amef.11") == 1
+    # Freitext-Antwort und Erwähnung in einer Antwort
+    api.kommentieren(post, "lena", "Ich will Stürmer sein! @nico.r TW", datetime(2026, 12, 3, 11, tzinfo=tz), parent=a)
+    run.lauf(api, state, datetime(2026, 12, 3, 11, 15, tzinfo=tz), "gramleagues")
+    assert ta["slots"]["ST"]["stamm"]["user"] == "lena"
+    assert ta["slots"]["GK"]["aw"]["user"] == "nico.r"
+    # Gründer löscht Kommentar -> Team weg
