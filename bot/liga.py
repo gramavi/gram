@@ -473,8 +473,14 @@ def antwort_verarbeiten(state, team, reply, eigener_name):
     platz_vergeben(state, team, user, pos, mitglied, rid)
 
 
+# Markierte Freunde ("@freund ZM") werden NICHT automatisch eingetragen: wer mitspielen will, antwortet selbst.
+ERWAEHNTE_EINTRAGEN = False
+
+
 def erwaehnte_eintragen(state, team, text, quelle_id, autor):
     """Erwähnte Freunde ("@freund ZM") bekommen ihre Position; sie hängen am Kommentar, in dem sie erwähnt wurden."""
+    if not ERWAEHNTE_EINTRAGEN:
+        return
     _, andere = zuordnungen(text)
     for u, pos in andere:
         if u.lower() == (autor or "").lower() or spieler_team(state, u):

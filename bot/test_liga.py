@@ -274,17 +274,17 @@ def test_positionen_im_gruendungskommentar():
     ta, tb = state["teams"][a], state["teams"][b]
     assert ta["slots"]["GK"]["stamm"]["user"] == "sandi" and ta["slots"]["GK"]["stamm"]["likes"] == 7
     assert tb["slots"]["CB1"]["stamm"]["user"] == "fpro"
-    assert tb["slots"]["CM1"]["stamm"]["user"] == "amef.11" and tb["slots"]["CM1"]["stamm"]["erwaehnt"]
-    # amef.11 antwortet selbst -> seine Antwort zählt (Likes), kein Doppel-Eintrag
+    assert tb["slots"]["CM1"]["stamm"] is None   # markierter Freund muss selbst antworten
+    # amef.11 antwortet selbst -> jetzt ist er dabei
     r = api.kommentieren(post, "amef.11", "ZM", datetime(2026, 12, 3, 10, tzinfo=tz), likes=12, parent=b)
     run.lauf(api, state, datetime(2026, 12, 3, 10, 15, tzinfo=tz), "gramleagues")
     run.lauf(api, state, datetime(2026, 12, 3, 10, 30, tzinfo=tz), "gramleagues")
     m = tb["slots"]["CM1"]["stamm"]
-    assert m["reply_id"] == r and m["likes"] == 12 and not m["erwaehnt"]
+    assert m["user"] == "amef.11" and m["reply_id"] == r and m["likes"] == 12
     assert sum(1 for s in liga.SLOTS for ro in ("stamm", "aw") if tb["slots"][s][ro] and tb["slots"][s][ro]["user"] == "amef.11") == 1
     # Freitext-Antwort und Erwähnung in einer Antwort
     api.kommentieren(post, "lena", "Ich will Stürmer sein! @nico.r TW", datetime(2026, 12, 3, 11, tzinfo=tz), parent=a)
     run.lauf(api, state, datetime(2026, 12, 3, 11, 15, tzinfo=tz), "gramleagues")
     assert ta["slots"]["ST"]["stamm"]["user"] == "lena"
-    assert ta["slots"]["GK"]["aw"]["user"] == "nico.r"
+    assert ta["slots"]["GK"]["aw"] is None
     # Gründer löscht Kommentar -> Team weg
