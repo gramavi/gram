@@ -212,6 +212,8 @@ def test_team_namen_tolerant():
     assert liga.parse_team("Fc basel 🔥 wer macht mit")[0] is None
     assert liga.parse_team("Geile Idee 🔥")[0] is None
     assert liga.parse_team("Inter")[0] is None
+    assert liga.parse_team("FC Galaxy @amef.11 ZM? Ich IV") == ("ok", "FC Galaxy")
+    assert liga.parse_team("FC Basel ist toll!")[0] is None
 
 
 def test_leere_saison_oeffnet_naechsten_monat():
@@ -227,6 +229,7 @@ def test_leere_saison_oeffnet_naechsten_monat():
     run.lauf(api, state, datetime(2026, 11, 30, 7, 30, tzinfo=tz), "gramleagues")
     assert state["saison"]["start"].startswith("2026-12-01") and state["turnier"] is None
     assert state["teams"][c]["name"] == "FC Morgen"
+    assert state["saison"]["anmeldung_ab"] < "2026-11-01"  # Kommentare aus dem leeren November zählen weiter
     assert any("Dein Team FC Morgen wurde gegründet" in str(x) for x in api.gesendet)
 
 

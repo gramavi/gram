@@ -125,6 +125,8 @@ def lauf(api, state, now, eigener_name):
         print("No teams this season; opening sign-up for next month now.")
         state["turnier"], state["shoutout"], state["saison"] = None, False, None
         saison_starten(api, state, liga.saison_fenster(now, naechster=True), nr=s["nr"])
+        # Neustart: Kommentare aus der leeren Saison zählen weiter mit
+        state["saison"]["anmeldung_ab"] = s.get("anmeldung_ab") or s["start"]
         s = state["saison"]
     if s and state["turnier"] is None:
         synchronisieren(api, state, eigener_name)

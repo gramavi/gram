@@ -164,9 +164,12 @@ def _vereinsname(text):
     if not teil:
         return None, None
     name = " ".join(teil.group(0).split()).strip(" .-'&")
-    # Nach dem Namen darf nur noch Deko folgen (Emojis, Satzzeichen), keine weiteren Wörter
-    nachher = zeile[teil.end():]
-    if re.search(r"[A-Za-zÀ-ÿ0-9]", nachher) or not VEREIN_RE.match(name) or len(name.split()) > 4:
+    # Nach dem Namen darf nur Deko (Emojis, Satzzeichen) oder eine @-Erwähnung folgen:
+    # "FC Galaxy 🔥" und "FC Galaxy @freund ZM? Ich IV" ja, "FC Basel ist mein Lieblingsverein" nein
+    nachher = zeile[teil.end():].lstrip()
+    if nachher.startswith("@"):
+        nachher = ""
+    if re.search(r"[A-Za-zÀ-ÿ0-9]", nachher) or not VEREIN_RE.match(name) or len(name.split()) > 3:
         return None, None
     if not NAME_OK.match(name) or "_" in name or unangebracht(name):
         return None, None
