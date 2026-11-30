@@ -205,7 +205,7 @@
    "gruender": "sandi_zalic",
    "erstellt": "2026-11-30T06:22:53+0000",
    "media_id": "18105266927382776",
-   "likes": 1,
+   "likes": 2,
    "fans_benannt": [],
    "slots": {
     "GK": {
@@ -213,7 +213,7 @@
       "user": "sandi_zalic",
       "reply_id": "18118119083179570",
       "ts": "2026-11-30T06:22:53+0000",
-      "likes": 1,
+      "likes": 2,
       "gruender": true
      },
      "aw": null
@@ -273,7 +273,7 @@
    "gruender": "f_a_pro",
    "erstellt": "2026-11-29T20:38:34+0000",
    "media_id": "18105266927382776",
-   "likes": 1,
+   "likes": 2,
    "fans_benannt": [],
    "slots": {
     "GK": {
@@ -289,7 +289,7 @@
       "user": "f_a_pro",
       "reply_id": "18123977903319002",
       "ts": "2026-11-29T20:38:34+0000",
-      "likes": 1,
+      "likes": 2,
       "gruender": true
      },
      "aw": null
@@ -338,7 +338,7 @@
    "gruender": "mxx_br77",
    "erstellt": "2026-11-30T12:43:32+0000",
    "media_id": "18105266927382776",
-   "likes": 3,
+   "likes": 4,
    "fans_benannt": [],
    "slots": {
     "GK": {
@@ -346,7 +346,7 @@
       "user": "mxx_br77",
       "reply_id": "18095777375235753",
       "ts": "2026-11-30T12:43:32+0000",
-      "likes": 3,
+      "likes": 4,
       "gruender": true
      },
      "aw": null
@@ -384,7 +384,7 @@
       "user": "warneckelinus",
       "reply_id": "18041605982852693",
       "ts": "2026-11-30T12:52:24+0000",
-      "likes": 3
+      "likes": 4
      },
      "aw": null
     },
@@ -393,13 +393,13 @@
       "user": "leon_lkhl",
       "reply_id": "18041944748651191",
       "ts": "2026-11-30T12:50:41+0000",
-      "likes": 4
+      "likes": 5
      },
      "aw": {
       "user": "konrad.vlk",
       "reply_id": "17915428068577506",
       "ts": "2026-11-30T18:13:51+0000",
-      "likes": 0
+      "likes": 1
      }
     },
     "RW": {
@@ -407,7 +407,7 @@
       "user": "jim.brnd",
       "reply_id": "18017572544968867",
       "ts": "2026-11-30T12:52:42+0000",
-      "likes": 3
+      "likes": 4
      },
      "aw": null
     }
@@ -489,9 +489,9 @@
   "18041944748651191": "stamm",
   "18041605982852693": "stamm",
   "18017572544968867": "stamm",
+  "17915428068577506": "aw",
   "18121066048806496": "ungueltig",
-  "17991688176109603": "ungueltig",
-  "17915428068577506": "aw"
+  "17991688176109603": "ungueltig"
  },
  "team_kommentare": {
   "18109373765346771": "team",
@@ -507,5 +507,5 @@
  "shoutout": false,
  "archiv": [],
  "aktionen": [],
- "letzter_lauf": "2026-11-30T19:43:18.892816+01:00"
+ "letzter_lauf": "2026-11-30T20:49:36.284442+01:00"
 }
