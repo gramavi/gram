@@ -42,9 +42,9 @@ def synchronisieren(api, state, eigener_name):
 
     # Gespielt wird unter allen Beiträgen: die neuesten MAX_POSTS Posts und Reels werden gelesen,
     # gezählt werden Kommentare aus der Anmeldephase dieser Saison.
-    start = p(s["start"])
+    start = p(s.get("anmeldung_ab") or s["start"])
     medien = [m for m in api.medien()[:MAX_POSTS] if p(m["timestamp"]) < schluss]
-    if s["media_id"] not in [m["id"] for m in medien] and api.medium(s["media_id"]):
+    if s.get("media_id") and s["media_id"] not in [m["id"] for m in medien] and api.medium(s["media_id"]):
         medien.append({"id": s["media_id"]})
     kommentare = []
     for m in medien:
@@ -85,19 +85,32 @@ def shoutout_text(state):
             f"Gratulation {' '.join(spieler)}")
 
 
+def medien_neuester(api):
+    m = api.medien()
+    return m[0]["id"] if m else None
+
+
+def saison_starten(api, state, fenster, nr=None):
+    if nr is None:
+        nr = state["archiv"][-1]["nr"] + 1 if state["archiv"] else 1
+    media = saison_post_finden(api, fenster)
+    state["saison"] = {"nr": nr, "media_id": media["id"] if media else None, "permalink": media.get("permalink") if media else None, **fenster}
+
+
 def lauf(api, state, now, eigener_name):
     if state["saison"] and now >= p(state["saison"]["ende"]):
         liga.saison_abschliessen(state)
 
     if not state["saison"]:
-        fenster = liga.saison_fenster(now)
-        media = saison_post_finden(api, fenster)
-        if media:
-            nr = state["archiv"][-1]["nr"] + 1 if state["archiv"] else 1
-            state["saison"] = {"nr": nr, "media_id": media["id"], "permalink": media.get("permalink"), **fenster}
+        # Eine Saison startet automatisch jeden Monat. Ein Post mit #gramleagues ist optional (wird verlinkt).
+        saison_starten(api, state, liga.saison_fenster(now))
 
     s = state["saison"]
-    if s and state["turnier"] is None and api.medium(s["media_id"]) is None:
+    if s and not s.get("media_id"):
+        media = saison_post_finden(api, s)
+        if media:
+            s["media_id"], s["permalink"] = media["id"], media.get("permalink")
+    if s and s.get("media_id") and state["turnier"] is None and api.medium(s["media_id"]) is None:
         # Der Saison-Post wurde gelöscht: auf den nächsten Post mit dem Hashtag in diesem Monat wechseln.
         # Teams, deren Kommentare mit dem alten Post verschwunden sind, lösen sich beim Abgleich von selbst auf.
         neu = saison_post_finden(api, s, ausser=s["media_id"])
@@ -106,6 +119,13 @@ def lauf(api, state, now, eigener_name):
             s["media_id"], s["permalink"] = neu["id"], neu.get("permalink")
         else:
             print("Season post was deleted; still reading all other posts.")
+            s["media_id"], s["permalink"] = None, None
+    if s and now >= p(s["anmeldeschluss"]) and now < p(s["ende"]) and not liga.aktive_teams(state):
+        # Niemand hat sich angemeldet: kein leeres Turnier, sondern direkt die Anmeldung für den nächsten Monat öffnen.
+        print("No teams this season; opening sign-up for next month now.")
+        state["turnier"], state["shoutout"], state["saison"] = None, False, None
+        saison_starten(api, state, liga.saison_fenster(now, naechster=True), nr=s["nr"])
+        s = state["saison"]
     if s and state["turnier"] is None:
         synchronisieren(api, state, eigener_name)
         if now >= p(s["anmeldeschluss"]):
@@ -114,8 +134,8 @@ def lauf(api, state, now, eigener_name):
             state["turnier"]["berechnet"] = liga.iso(now)
 
     if s and state["turnier"] and not state["shoutout"] and now >= p(s["reveal"]["final"]):
-        if state["turnier"].get("meister"):
-            state["aktionen"].append({"typ": "media_kommentar", "media_id": s["media_id"], "text": shoutout_text(state)})
+        if state["turnier"].get("meister") and (s.get("media_id") or medien_neuester(api)):
+            state["aktionen"].append({"typ": "media_kommentar", "media_id": s.get("media_id") or medien_neuester(api), "text": shoutout_text(state)})
         state["shoutout"] = True
 
     aktionen_ausfuehren(api, state)
@@ -130,7 +150,7 @@ AUSBLENDEN_AN = os.environ.get("BOT_AUSBLENDEN", "an").strip().lower() in ("an",
 
 def aktionen_ausfuehren(api, state):
     if not ANTWORTEN_AN:
-        erlaubt = [a for a in state["aktionen"] if a["typ"] == "ausblenden" and AUSBLENDEN_AN]
+        erlaubt = [a for a in state["aktionen"] if (a["typ"] == "ausblenden" and AUSBLENDEN_AN) or (a["typ"] == "antwort" and a.get("wichtig"))]
         weg = len(state["aktionen"]) - len(erlaubt)
         if weg:
             print("Replies are switched off:", weg, "pending replies dropped.")

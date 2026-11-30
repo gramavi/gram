@@ -1018,7 +1018,7 @@ function finde(name) {
       return;
     }
   }
-  meldung(`<b>@${UI.esc(q)}</b> wurde nicht gefunden. Antworte auf einen Team-Kommentar mit einer Position oder <b>FAN</b> – der Bot trägt dich um 12:00 oder 0:00 ein.`);
+  meldung(`<b>@${UI.esc(q)}</b> wurde nicht gefunden. Antworte auf einen Team-Kommentar mit einer Position oder <b>FAN</b> – der Bot trägt dich innert etwa 15 Minuten ein.`);
 }
 
 function zeigeZiel(w, text, abstand) {

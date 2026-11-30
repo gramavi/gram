@@ -128,7 +128,7 @@ def test_ablauf():
     api.post("Saison 2 #gramleagues", t(2026, 12, 1, 0, 5))
     run.lauf(api, state, api.now, "gramleagues")
     assert state["saison"]["nr"] == 2
-    assert set(state["teams"]) == set(top3)
+    assert set(state["teams"]) == set(top3) | {spaet}  # Kommentar vom Turniertag zählt für die neue Saison
     assert state["archiv"][0]["meister"]
     run.export(state, api.now)
 
@@ -186,3 +186,46 @@ if __name__ == "__main__":
 def test_fluegel_kuerzel():
     for text, pos in [("LF", "LW"), ("rf", "RW"), ("LA", "LW"), ("RW", "RW")]:
         assert liga.parse_antwort(text) == ("pos", pos)
+
+
+def test_team_namen_tolerant():
+    assert liga.parse_team("TEAM FC Basel 🔥 wer macht mit?") == ("ok", "FC Basel")
+    assert liga.parse_team("Team: Nordstern 04") == ("ok", "Nordstern 04")
+    assert liga.parse_team("@gramleagues team Rheinwelle!") == ("ok", "Rheinwelle")
+    assert liga.parse_team("team Sturmfront\nwer will Stürmer sein?") == ("ok", "Sturmfront")
+    assert liga.parse_team("Teamwork ist alles")[0] is None
+    assert liga.parse_team("Coole Idee")[0] is None
+
+
+def test_leere_saison_oeffnet_naechsten_monat():
+    from datetime import datetime
+    tz = liga.TZ
+    api = FakeAPI("gramleagues")
+    state = liga.neuer_zustand()
+    post = api.post("Reel ohne Hashtag", datetime(2026, 11, 20, 12, tzinfo=tz))["id"]
+    run.lauf(api, state, datetime(2026, 11, 25, 12, tzinfo=tz), "gramleagues")
+    assert state["saison"]["nr"] == 1 and state["saison"]["media_id"] is None  # Saison startet auch ohne #gramleagues
+    # Am Turniertag (nach Anmeldeschluss) kommt ein Team-Kommentar, November hat keine Teams
+    c = api.kommentieren(post, "anna-x", "TEAM FC Morgen 🔥", datetime(2026, 11, 30, 7, 22, tzinfo=tz))
+    run.lauf(api, state, datetime(2026, 11, 30, 7, 30, tzinfo=tz), "gramleagues")
+    assert state["saison"]["start"].startswith("2026-12-01") and state["turnier"] is None
+    assert state["teams"][c]["name"] == "FC Morgen"
+    assert any("Dein Team FC Morgen wurde gegründet" in str(x) for x in api.gesendet)
+
+
+def test_bestaetigung_auch_wenn_antworten_aus(monkeypatch):
+    from datetime import datetime
+    tz = liga.TZ
+    api = FakeAPI("gramleagues")
+    state = liga.neuer_zustand()
+    post = api.post("Reel", datetime(2026, 12, 2, 12, tzinfo=tz))["id"]
+    api.kommentieren(post, "anna-x", "TEAM FC Morgen", datetime(2026, 12, 3, 9, tzinfo=tz))
+    monkeypatch.setattr(run, "ANTWORTEN_AN", False)
+    run.lauf(api, state, datetime(2026, 12, 3, 9, 15, tzinfo=tz), "gramleagues")
+    assert any("Dein Team FC Morgen wurde gegründet" in str(x) for x in api.gesendet)
+    # normale Antworten (z. B. Positionsbestätigung) bleiben aus
+    team = next(iter(state["teams"]))
+    api.kommentieren(post, "ben-y", "ST", datetime(2026, 12, 3, 9, 20, tzinfo=tz), parent=team)
+    n = len(api.gesendet)
+    run.lauf(api, state, datetime(2026, 12, 3, 9, 30, tzinfo=tz), "gramleagues")
+    assert len(api.gesendet) == n

@@ -363,13 +363,13 @@ function seiteSuche(q) {
   treffer.sort((a, b) => b.exakt - a.exakt || a.u.localeCompare(b.u));
   app.innerHTML = `<h1>Suche</h1><p class="leise">${treffer.length} Treffer für “@${esc(q)}”</p>
     ${treffer.length ? `<div class="treffer-liste">${treffer.slice(0, 100).map((x) => `<a href="#/team/${encodeURIComponent(x.t.id)}/${encodeURIComponent(x.u)}" style="--team:${farbe(x.t)}"><span><b>@${esc(x.u)}</b> · ${esc(x.t.name)}</span><span class="leise">${esc(x.text)}</span></a>`).join("")}</div>`
-      : `<p>Niemand gefunden. Spieler und Fans mit Namen erscheinen, sobald der Bot ihre Antwort verarbeitet hat (täglich um 12:00 und 0:00). Likes allein sind anonym.</p>`}`;
+      : `<p>Niemand gefunden. Spieler und Fans mit Namen erscheinen, sobald der Bot ihre Antwort verarbeitet hat (etwa alle 15 Minuten). Likes allein sind anonym.</p>`}`;
 }
 
 /* ---------- Regeln & Archiv ---------- */
 function seiteRegeln() {
   const st = D.stadien.map((s) => `<li><b>${esc(s.name)}</b> voll bei ${zahl(s.voll)} Fans</li>`).join("");
-  app.innerHTML = `<h1>Regeln</h1><p class="leise">Kurzfassung. Eine Saison dauert einen Monat: Anmeldung vom 1. bis zum vorletzten Tag um 23:59, Turnier am letzten Tag, Siegerehrung um 20:00. Der Bot liest die Kommentare täglich um 12:00 und 0:00 ein.</p>
+  app.innerHTML = `<h1>Regeln</h1><p class="leise">Kurzfassung. Eine Saison dauert einen Monat: Anmeldung vom 1. bis zum vorletzten Tag um 23:59, Turnier am letzten Tag, Siegerehrung um 20:00. Der Bot liest die Kommentare etwa alle 15 Minuten ein und bestätigt jedes neue Team.</p>
   <div class="regeln">
     <div class="karte"><h3>Team gründen</h3><ul><li>Kommentiere unter einem beliebigen Beitrag oder Reel von uns: <b>TEAM Name</b></li><li>Name 3–20 Zeichen, darf noch nicht vergeben sein</li><li>Likes auf den Team-Kommentar = Fans</li></ul></div>
     <div class="karte"><h3>Mitspielen</h3><ul><li>Antworte auf den Team-Kommentar: <b>TW, LV, IV, RV, ZM, LF, RF, ST</b></li><li>Stammplatz frei? Dann bist du Stammspieler, sonst Ersatz auf dieser Position.</li><li>Ein Team pro Saison. Spielbereit mit 11 Stammspielern.</li></ul></div>

@@ -1,7 +1,7 @@
-"""Entscheidet, ob der Bot jetzt laufen soll: um 0:00 und 12:00 Uhr Zürcher Zeit.
+"""Entscheidet, ob der Bot jetzt laufen soll: alle 15 Minuten.
 
 Gibt "laufen=ja" oder "laufen=nein" aus (für GitHub Actions). Gelaufen wird, wenn seit dem
-letzten Zeitfenster (0:00 oder 12:00) noch kein Lauf stattgefunden hat. Von Hand gestartete
+letzten Viertelstunden-Fenster noch kein Lauf stattgefunden hat. Von Hand gestartete
 Läufe (workflow_dispatch) laufen immer.
 """
 import json
@@ -14,7 +14,7 @@ TZ = ZoneInfo("Europe/Zurich")
 
 
 def letztes_fenster(jetzt):
-    return jetzt.replace(hour=12 if jetzt.hour >= 12 else 0, minute=0, second=0, microsecond=0)
+    return jetzt.replace(minute=jetzt.minute - jetzt.minute % 15, second=0, microsecond=0)
 
 
 def soll_laufen(jetzt, letzter_lauf):

@@ -105,7 +105,7 @@ def parse_zeit(text):
         return datetime.strptime(text, "%Y-%m-%dT%H:%M:%S%z")
 
 
-def saison_fenster(now):
+def saison_fenster(now, naechster=False):
     """Season = calendar month (Zurich time).
 
     Sign-up from the 1st at 00:00 until the second-to-last day at 23:59.
@@ -122,21 +122,25 @@ def saison_fenster(now):
         def am(d, h, m):
             return datetime(d.year, d.month, d.day, h, m, tzinfo=TZ)
 
+        vormonat_letzter = start.date() - timedelta(days=1)
         return {
             "start": iso(start),
+            # Kommentare zählen schon ab dem Anmeldeschluss des Vormonats (Turniertag gehört zur neuen Saison)
+            "anmeldung_ab": iso(am(vormonat_letzter - timedelta(days=1), 23, 59)),
             "anmeldeschluss": iso(am(vorletzter, 23, 59)),
             "ende": iso(am(letzter, 23, 59)),
             "reveal": {"gruppen": iso(am(letzter, 14, 0)), "playoffs": iso(am(letzter, 18, 0)), "final": iso(am(letzter, 20, 0))},
         }
 
     f = fenster(local.year, local.month)
-    if local >= datetime.fromisoformat(f["ende"]):
+    if naechster or local >= datetime.fromisoformat(f["ende"]):
         f = fenster(local.year + (local.month == 12), local.month % 12 + 1)
     return f
 
 
 # --- Kommentare lesen ---------------------------------------------------------
-TEAM_RE = re.compile(r"^\s*team\s+(.+?)\s*$", re.I | re.S)
+TEAM_RE = re.compile(r"^\s*team(?:\s*[:\-–]\s*|\s+)(.+?)\s*$", re.I | re.S)
+NAME_TEIL = re.compile(r"^[\w .'&\-]+")
 NAME_OK = re.compile(r"^[\w .'&\-]{3,20}$")
 SPERRWOERTER = {"fuck", "shit", "cunt", "bitch", "nazi", "whore", "slut", "pussy", "retard", "faggot", "nigger", "nigga", "kys",
                 "arsch", "fick", "hure", "wichser", "fotze", "schlampe", "missgeburt", "spast", "schwuchtel", "neger", "bastard", "heil hitler", "sieg heil"}
@@ -151,10 +155,13 @@ MENTION_RE = re.compile(r"^(?:@[\w.]+[\s,:]*)+")
 
 def parse_team(text):
     """Gibt (status, name) zurück: ('ok', name), ('ungueltig', name) oder (None, None)."""
-    m = TEAM_RE.match(text or "")
+    m = TEAM_RE.match(MENTION_RE.sub("", (text or "").strip()))
     if not m:
         return None, None
-    name = " ".join(m.group(1).split())
+    rest = m.group(1).strip().split("\n")[0]
+    # Name endet beim ersten Emoji, Satzzeichen (! ? , : ;) oder Hashtag: "TEAM FC Basel 🔥 wer macht mit?" -> "FC Basel"
+    teil = NAME_TEIL.match(rest)
+    name = " ".join((teil.group(0) if teil else rest).split()).strip(" .-'&")
     if not NAME_OK.match(name) or "_" in name:
         return "ungueltig", name
     if unangebracht(name):
@@ -248,8 +255,9 @@ def freie_positionen(team):
     return frei
 
 
-def _antwort(state, team_id, text):
-    state["aktionen"].append({"typ": "antwort", "comment_id": team_id, "text": text})
+def _antwort(state, team_id, text, wichtig=False):
+    # wichtig = Antworten rund ums Gründen eines Teams; die schickt der Bot auch, wenn sonstige Antworten aus sind
+    state["aktionen"].append({"typ": "antwort", "comment_id": team_id, "text": text, "wichtig": wichtig})
 
 
 def _ausblenden(state, comment_id):
@@ -273,17 +281,18 @@ def team_kommentar_verarbeiten(state, comment, media_id, eigener_name):
     if status != "ok":
         state["team_kommentare"][cid] = status
         if status == "ungueltig":
-            _antwort(state, cid, "Teamnamen brauchen 3 bis 20 Zeichen (Buchstaben, Zahlen, Leerzeichen). Beispiel: TEAM FC Donner")
+            _antwort(state, cid, "Dein Teamname braucht 3 bis 20 Zeichen (Buchstaben, Zahlen, Leerzeichen). Schreib einfach einen neuen Kommentar, z. B.: TEAM FC Donner", wichtig=True)
         else:
             _ausblenden(state, cid)
         return
     if any(t["name"].lower() == name.lower() for t in aktive_teams(state)):
         state["team_kommentare"][cid] = "vergeben"
-        _antwort(state, cid, f"Der Name {name} ist schon vergeben. Bitte wähle einen anderen.")
+        _antwort(state, cid, f"Der Name {name} ist schon vergeben. Bitte wähle einen anderen.", wichtig=True)
         return
     state["team_kommentare"][cid] = "team"
     state["teams"][cid] = neues_team(comment, name, media_id)
-    _antwort(state, cid, f"{name} wurde gegründet! Antworte mit deiner Position ({POS_LISTE}), um mitzuspielen, oder mit FAN.")
+    _antwort(state, cid, f"Dein Team {name} wurde gegründet! Hol deine Freunde dazu und gewinnt die Liga. Viel Erfolg! ⚽ "
+                         f"Positionen: {POS_LISTE} – oder FAN.", wichtig=True)
 
 
 def stadion_pruefen(state, team):
