@@ -190,6 +190,13 @@ def parse_team(text):
     teil = NAME_TEIL.match(rest)
     name = " ".join((teil.group(0) if teil else rest).split()).strip(" .-'&")
     if len(name) > 20:
+        # Ab einer Beschriftung wie "Kapitän: ..." oder "Position: ..." gehört nichts mehr zum Namen
+        vor = re.split(r"\s+[^\s:]+\s*:", rest)[0]
+        t2 = NAME_TEIL.match(vor)
+        n2 = " ".join((t2.group(0) if t2 else "").split()).strip(" .-'&")
+        if 3 <= len(n2) <= 20:
+            name = n2
+    if len(name) > 20:
         # "Team FC Galaxy wir suchen noch einen Torwart" -> Name = Wörter bis zum ersten kleingeschriebenen Wort
         woerter = []
         for w in name.split():
@@ -197,6 +204,8 @@ def parse_team(text):
                 break
             woerter.append(w)
         kurz = " ".join(woerter)
+        while len(kurz) > 20 and " " in kurz:  # notfalls hintere Wörter weglassen
+            kurz = kurz.rsplit(" ", 1)[0]
         if 3 <= len(kurz) <= 20:
             name = kurz
     if not NAME_OK.match(name) or "_" in name:
