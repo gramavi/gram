@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-30T08:24:23.994508+01:00",
+ "stand": "2026-11-30T08:36:09.246238+01:00",
  "status": "anmeldung",
  "saison": {
   "nr": 1,
@@ -140,19 +140,24 @@
    "stufe": 1,
    "stadion": "Bolzplatz",
    "kapazitaet": 100,
-   "stammelf": 0,
+   "stammelf": 1,
    "komplett": false,
-   "staerke": 0,
-   "likes_total": 0,
+   "staerke": 1,
+   "likes_total": 1,
    "bonus": 1,
    "behalten": 0,
    "slots": [
     {
      "slot": "GK",
      "pos": "GK",
-     "stamm": null,
+     "stamm": {
+      "user": "sandi_zalic",
+      "likes": 1,
+      "level": 0,
+      "punkte": 1
+     },
      "aw": null,
-     "spielt": null
+     "spielt": "stamm"
     },
     {
      "slot": "LB",
@@ -237,9 +242,9 @@
    "stufe": 1,
    "stadion": "Bolzplatz",
    "kapazitaet": 100,
-   "stammelf": 0,
+   "stammelf": 2,
    "komplett": false,
-   "staerke": 0,
+   "staerke": 2,
    "likes_total": 0,
    "bonus": 1,
    "behalten": 0,
@@ -261,9 +266,14 @@
     {
      "slot": "CB1",
      "pos": "CB",
-     "stamm": null,
+     "stamm": {
+      "user": "f_a_pro",
+      "likes": 0,
+      "level": 0,
+      "punkte": 1
+     },
      "aw": null,
-     "spielt": null
+     "spielt": "stamm"
     },
     {
      "slot": "CB2",
@@ -282,9 +292,14 @@
     {
      "slot": "CM1",
      "pos": "CM",
-     "stamm": null,
+     "stamm": {
+      "user": "amef.11",
+      "likes": 0,
+      "level": 0,
+      "punkte": 1
+     },
      "aw": null,
-     "spielt": null
+     "spielt": "stamm"
     },
     {
      "slot": "CM2",
