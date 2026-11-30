@@ -195,6 +195,10 @@ def test_team_namen_tolerant():
     assert liga.parse_team("team Sturmfront\nwer will Stürmer sein?") == ("ok", "Sturmfront")
     assert liga.parse_team("Teamwork ist alles")[0] is None
     assert liga.parse_team("Coole Idee")[0] is None
+    assert liga.parse_team("Team FC Galaxy wir suchen noch einen Torwart") == ("ok", "FC Galaxy")
+    assert liga.parse_team('Team "FC Galaxy" wer ist dabei') == ("ok", "FC Galaxy")
+    assert liga.parse_team("Teamname: FC Galaxy") == ("ok", "FC Galaxy")
+    assert liga.parse_team("Team Name: FC Galaxy") == ("ok", "FC Galaxy")
     # Vereinsnamen ohne TEAM
     assert liga.parse_team("FC Galaxy") == ("ok", "FC Galaxy")
     assert liga.parse_team("FC Galaxy 🔥🔥") == ("ok", "FC Galaxy")

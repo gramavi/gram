@@ -139,7 +139,7 @@ def saison_fenster(now, naechster=False):
 
 
 # --- Kommentare lesen ---------------------------------------------------------
-TEAM_RE = re.compile(r"^\s*team(?:\s*[:\-–]\s*|\s+)(.+?)\s*$", re.I | re.S)
+TEAM_RE = re.compile(r"^\s*team(?:\s*name)?(?:\s*[:\-–]\s*|\s+)(.+?)\s*$", re.I | re.S)
 NAME_TEIL = re.compile(r"^[\w .'&\-]+")
 NAME_OK = re.compile(r"^[\w .'&\-]{3,20}$")
 SPERRWOERTER = {"fuck", "shit", "cunt", "bitch", "nazi", "whore", "slut", "pussy", "retard", "faggot", "nigger", "nigga", "kys",
@@ -183,9 +183,22 @@ def parse_team(text):
         status, name = _vereinsname(sauber)
         return (status, name) if status == "ok" else (None, None)
     rest = m.group(1).strip().split("\n")[0]
+    # "Team Name: FC Galaxy" / "Teamname: ..." / Anführungszeichen
+    rest = re.sub(r"^(?:name|namen|heisst|heißt)\s*[:\-–]?\s*", "", rest, flags=re.I).strip()
+    rest = rest.strip("\"'„“”«»‹›‚‘’` ")
     # Name endet beim ersten Emoji, Satzzeichen (! ? , : ;) oder Hashtag: "TEAM FC Basel 🔥 wer macht mit?" -> "FC Basel"
     teil = NAME_TEIL.match(rest)
     name = " ".join((teil.group(0) if teil else rest).split()).strip(" .-'&")
+    if len(name) > 20:
+        # "Team FC Galaxy wir suchen noch einen Torwart" -> Name = Wörter bis zum ersten kleingeschriebenen Wort
+        woerter = []
+        for w in name.split():
+            if not (w[0].isupper() or w[0].isdigit() or re.fullmatch(VEREIN_VORNE + r"|" + VEREIN_HINTEN, w, re.I)):
+                break
+            woerter.append(w)
+        kurz = " ".join(woerter)
+        if 3 <= len(kurz) <= 20:
+            name = kurz
     if not NAME_OK.match(name) or "_" in name:
         return "ungueltig", name
     if unangebracht(name):
