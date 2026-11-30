@@ -256,6 +256,64 @@
    "max_stufe": 1,
    "behalten": 0,
    "aufgeloest": false
+  },
+  "18123977903319002": {
+   "id": "18123977903319002",
+   "name": "FC Galaxy",
+   "gruender": "f_a_pro",
+   "erstellt": "2026-11-29T20:38:34+0000",
+   "media_id": "18105266927382776",
+   "likes": 0,
+   "fans_benannt": [],
+   "slots": {
+    "GK": {
+     "stamm": null,
+     "aw": null
+    },
+    "LB": {
+     "stamm": null,
+     "aw": null
+    },
+    "CB1": {
+     "stamm": null,
+     "aw": null
+    },
+    "CB2": {
+     "stamm": null,
+     "aw": null
+    },
+    "RB": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM1": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM2": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM3": {
+     "stamm": null,
+     "aw": null
+    },
+    "LW": {
+     "stamm": null,
+     "aw": null
+    },
+    "ST": {
+     "stamm": null,
+     "aw": null
+    },
+    "RW": {
+     "stamm": null,
+     "aw": null
+    }
+   },
+   "max_stufe": 1,
+   "behalten": 0,
+   "aufgeloest": false
   }
  },
  "verarbeitet": {
@@ -266,11 +324,12 @@
   "18109373765346771": "team",
   "18417632683087137": "team",
   "18101188388098502": "team",
-  "18118119083179570": "team"
+  "18118119083179570": "team",
+  "18123977903319002": "team"
  },
  "turnier": null,
  "shoutout": false,
  "archiv": [],
  "aktionen": [],
- "letzter_lauf": "2026-11-30T08:18:16.697930+01:00"
+ "letzter_lauf": "2026-11-30T08:24:23.994508+01:00"
 }
