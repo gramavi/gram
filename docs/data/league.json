@@ -1,16 +1,16 @@
 {
- "stand": "2026-11-30T00:42:31.625915+01:00",
- "status": "turnier",
+ "stand": "2026-11-30T08:03:42.988124+01:00",
+ "status": "anmeldung",
  "saison": {
   "nr": 1,
-  "permalink": "https://www.instagram.com/reel/Df7GnDBN72f/",
-  "start": "2026-11-01T00:00:00+01:00",
-  "anmeldeschluss": "2026-11-29T23:59:00+01:00",
-  "ende": "2026-11-30T23:59:00+01:00",
+  "permalink": null,
+  "start": "2026-12-01T00:00:00+01:00",
+  "anmeldeschluss": "2026-12-30T23:59:00+01:00",
+  "ende": "2026-12-31T23:59:00+01:00",
   "reveal": {
-   "gruppen": "2026-11-30T14:00:00+01:00",
-   "playoffs": "2026-11-30T18:00:00+01:00",
-   "final": "2026-11-30T20:00:00+01:00"
+   "gruppen": "2026-12-31T14:00:00+01:00",
+   "playoffs": "2026-12-31T18:00:00+01:00",
+   "final": "2026-12-31T20:00:00+01:00"
   }
  },
  "naechste_saison": null,
@@ -129,14 +129,6 @@
  ],
  "bonus_pro_stufe": 1,
  "teams": [],
- "turnier": {
-  "staerken": {},
-  "gruppen": [],
-  "playoffs": [],
-  "platz3": null,
-  "top3": [],
-  "meister": null,
-  "berechnet": "2026-11-30T00:42:31.625915+01:00"
- },
+ "turnier": null,
  "archiv": []
 }
