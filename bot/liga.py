@@ -153,11 +153,35 @@ def unangebracht(text):
 MENTION_RE = re.compile(r"^(?:@[\w.]+[\s,:]*)+")
 
 
+VEREIN_VORNE = r"(?:fc|sc|ac|as|sv|fk|sk|bsc|vfb|vfl|tsv|sg|spvgg|cf|cd|ud|ssc|real|inter|atletico|atlético|sporting|dynamo|dinamo|union|olympique|borussia|eintracht|fortuna|racing|athletic|young)"
+VEREIN_HINTEN = r"(?:fc|sc|cf|united|city|club|04|05|09|1899|1900)"
+VEREIN_RE = re.compile(rf"^(?:{VEREIN_VORNE}\s+\S.*|.*\S\s+{VEREIN_HINTEN})$", re.I)
+
+
+def _vereinsname(text):
+    zeile = (text or "").strip().split("\n")[0]
+    teil = NAME_TEIL.match(zeile)
+    if not teil:
+        return None, None
+    name = " ".join(teil.group(0).split()).strip(" .-'&")
+    # Nach dem Namen darf nur noch Deko folgen (Emojis, Satzzeichen), keine weiteren Wörter
+    nachher = zeile[teil.end():]
+    if re.search(r"[A-Za-zÀ-ÿ0-9]", nachher) or not VEREIN_RE.match(name) or len(name.split()) > 4:
+        return None, None
+    if not NAME_OK.match(name) or "_" in name or unangebracht(name):
+        return None, None
+    return "ok", name
+
+
 def parse_team(text):
     """Gibt (status, name) zurück: ('ok', name), ('ungueltig', name) oder (None, None)."""
-    m = TEAM_RE.match(MENTION_RE.sub("", (text or "").strip()))
+    sauber = MENTION_RE.sub("", (text or "").strip())
+    m = TEAM_RE.match(sauber)
     if not m:
-        return None, None
+        # Ohne das Wort TEAM: Vereinsnamen wie "FC Galaxy", "Galaxy FC" oder "Real Nordstern" zählen auch –
+        # aber nur, wenn der ganze Kommentar ein gültiger Name ist (sonst ist es ein normaler Kommentar).
+        status, name = _vereinsname(sauber)
+        return (status, name) if status == "ok" else (None, None)
     rest = m.group(1).strip().split("\n")[0]
     # Name endet beim ersten Emoji, Satzzeichen (! ? , : ;) oder Hashtag: "TEAM FC Basel 🔥 wer macht mit?" -> "FC Basel"
     teil = NAME_TEIL.match(rest)

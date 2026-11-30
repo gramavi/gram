@@ -195,6 +195,16 @@ def test_team_namen_tolerant():
     assert liga.parse_team("team Sturmfront\nwer will Stürmer sein?") == ("ok", "Sturmfront")
     assert liga.parse_team("Teamwork ist alles")[0] is None
     assert liga.parse_team("Coole Idee")[0] is None
+    # Vereinsnamen ohne TEAM
+    assert liga.parse_team("FC Galaxy") == ("ok", "FC Galaxy")
+    assert liga.parse_team("FC Galaxy 🔥🔥") == ("ok", "FC Galaxy")
+    assert liga.parse_team("Galaxy FC!") == ("ok", "Galaxy FC")
+    assert liga.parse_team("Nordstern United") == ("ok", "Nordstern United")
+    assert liga.parse_team("Real Nordstern") == ("ok", "Real Nordstern")
+    assert liga.parse_team("FC Basel ist mein Lieblingsverein")[0] is None
+    assert liga.parse_team("Fc basel 🔥 wer macht mit")[0] is None
+    assert liga.parse_team("Geile Idee 🔥")[0] is None
+    assert liga.parse_team("Inter")[0] is None
 
 
 def test_leere_saison_oeffnet_naechsten_monat():
