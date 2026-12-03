@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-03T11:34:18.502049+01:00",
+ "stand": "2026-12-03T12:59:38.424743+01:00",
  "status": "anmeldung",
  "saison": {
   "nr": 1,
@@ -547,6 +547,103 @@
      },
      "aw": null,
      "spielt": "stamm"
+    },
+    {
+     "slot": "RW",
+     "pos": "RW",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    }
+   ]
+  },
+  {
+   "id": "18113959916365514",
+   "name": "ESV München Freimann",
+   "gruender": "godwilljolly",
+   "erstellt": "2026-11-30T17:35:39+0000",
+   "fans": 0,
+   "fans_anonym": 0,
+   "fans_benannt": [],
+   "stufe": 1,
+   "stadion": "Bolzplatz",
+   "kapazitaet": 100,
+   "stammelf": 0,
+   "komplett": false,
+   "staerke": 0,
+   "likes_total": 0,
+   "bonus": 1,
+   "behalten": 0,
+   "slots": [
+    {
+     "slot": "GK",
+     "pos": "GK",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "LB",
+     "pos": "LB",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "CB1",
+     "pos": "CB",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "CB2",
+     "pos": "CB",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "RB",
+     "pos": "RB",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "CM1",
+     "pos": "CM",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "CM2",
+     "pos": "CM",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "CM3",
+     "pos": "CM",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "LW",
+     "pos": "LW",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
+    },
+    {
+     "slot": "ST",
+     "pos": "ST",
+     "stamm": null,
+     "aw": null,
+     "spielt": null
     },
     {
      "slot": "RW",

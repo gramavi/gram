@@ -481,6 +481,65 @@
    "behalten": 0,
    "aufgeloest": false,
    "gruender_geprueft": true
+  },
+  "18113959916365514": {
+   "id": "18113959916365514",
+   "name": "ESV München Freimann",
+   "gruender": "godwilljolly",
+   "erstellt": "2026-11-30T17:35:39+0000",
+   "media_id": "18032108153917093",
+   "likes": 0,
+   "fans_benannt": [],
+   "slots": {
+    "GK": {
+     "stamm": null,
+     "aw": null
+    },
+    "LB": {
+     "stamm": null,
+     "aw": null
+    },
+    "CB1": {
+     "stamm": null,
+     "aw": null
+    },
+    "CB2": {
+     "stamm": null,
+     "aw": null
+    },
+    "RB": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM1": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM2": {
+     "stamm": null,
+     "aw": null
+    },
+    "CM3": {
+     "stamm": null,
+     "aw": null
+    },
+    "LW": {
+     "stamm": null,
+     "aw": null
+    },
+    "ST": {
+     "stamm": null,
+     "aw": null
+    },
+    "RW": {
+     "stamm": null,
+     "aw": null
+    }
+   },
+   "max_stufe": 1,
+   "behalten": 0,
+   "aufgeloest": false,
+   "gruender_geprueft": true
   }
  },
  "verarbeitet": {
@@ -501,11 +560,12 @@
   "18123977903319002": "team",
   "18095777375235753": "team",
   "18347930503261906": "thread",
-  "18072470558716836": "team"
+  "18072470558716836": "team",
+  "18113959916365514": "team"
  },
  "turnier": null,
  "shoutout": false,
  "archiv": [],
  "aktionen": [],
- "letzter_lauf": "2026-12-03T11:34:18.502049+01:00"
+ "letzter_lauf": "2026-12-03T12:59:38.424743+01:00"
 }
