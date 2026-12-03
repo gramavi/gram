@@ -208,6 +208,7 @@ def test_team_namen_tolerant():
     assert liga.parse_team("Team TSV Gruiten Position") == ("ok", "TSV Gruiten")
     assert liga.parse_team("Team FC Sturm") == ("ok", "FC Sturm")
     assert liga.parse_team("FC Basel ist mein Lieblingsverein")[0] is None
+    assert liga.parse_team("ESV München Freimann") == ("ok", "ESV München Freimann")
     # Vereinsnamen ohne TEAM
     assert liga.parse_team("FC Galaxy") == ("ok", "FC Galaxy")
     assert liga.parse_team("FC Galaxy 🔥🔥") == ("ok", "FC Galaxy")

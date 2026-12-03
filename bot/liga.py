@@ -153,13 +153,13 @@ def unangebracht(text):
 MENTION_RE = re.compile(r"^(?:@[\w.]+[\s,:]*)+")
 
 
-VEREIN_VORNE = r"(?:fc|sc|ac|as|sv|fk|sk|bsc|vfb|vfl|tsv|sg|spvgg|cf|cd|ud|ssc|real|inter|atletico|atlético|sporting|dynamo|dinamo|union|olympique|borussia|eintracht|fortuna|racing|athletic|young)"
+VEREIN_VORNE = r"(?:fc|sc|ac|as|sv|fk|sk|bsc|vfb|vfl|tsv|sg|spvgg|cf|cd|ud|ssc|esv|fsv|vfr|tsg|tus|ssv|djk|mtv|tv|fv|sv|bv|psv|rsv|post|eintr|1\.\s?fc|real|inter|atletico|atlético|sporting|dynamo|dinamo|union|olympique|borussia|eintracht|fortuna|racing|athletic|young)"
 VEREIN_HINTEN = r"(?:fc|sc|cf|united|city|club|04|05|09|1899|1900)"
 VEREIN_RE = re.compile(rf"^(?:{VEREIN_VORNE}\s+\S.*|.*\S\s+{VEREIN_HINTEN})$", re.I)
 
 
 LABEL_WOERTER = {"position", "pos", "psition", "positon", "name", "kapitän", "kapitaen", "captain", "trainer", "spieler", "rolle", "ich", "und", "wir"}
-KUERZEL_GROSS = {"fc", "sc", "ac", "as", "sv", "fk", "sk", "bsc", "tsv", "sg", "cf", "cd", "ud", "ssc", "fsv", "vfr"}
+KUERZEL_GROSS = {"fc", "sc", "ac", "as", "sv", "fk", "sk", "bsc", "tsv", "sg", "cf", "cd", "ud", "ssc", "fsv", "esv", "tsg", "ssv", "djk", "mtv", "tv", "fv", "bv", "psv", "rsv"}
 
 
 def _name_putzen(name):
