@@ -563,9 +563,17 @@
   "18072470558716836": "team",
   "18113959916365514": "team"
  },
- "turnier": null,
+ "turnier": {
+  "staerken": {},
+  "gruppen": [],
+  "playoffs": [],
+  "platz3": null,
+  "top3": [],
+  "meister": null,
+  "berechnet": "2026-12-31T03:53:24.328755+01:00"
+ },
  "shoutout": false,
  "archiv": [],
  "aktionen": [],
- "letzter_lauf": "2026-12-30T23:17:38.712279+01:00"
+ "letzter_lauf": "2026-12-31T03:53:24.328755+01:00"
 }

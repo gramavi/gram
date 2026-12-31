@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-30T23:17:38.712279+01:00",
- "status": "anmeldung",
+ "stand": "2026-12-31T03:53:24.328755+01:00",
+ "status": "turnier",
  "saison": {
   "nr": 1,
   "permalink": "https://www.instagram.com/reel/Dgr70o1OvR5/",
@@ -655,6 +655,14 @@
    ]
   }
  ],
- "turnier": null,
+ "turnier": {
+  "staerken": {},
+  "gruppen": [],
+  "playoffs": [],
+  "platz3": null,
+  "top3": [],
+  "meister": null,
+  "berechnet": "2026-12-31T03:53:24.328755+01:00"
+ },
  "archiv": []
 }
